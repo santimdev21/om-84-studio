@@ -1,0 +1,2709 @@
+{
+  "renderWidth": 3840,
+  "renderHeight": 2112,
+  "aspectRatio": 1.818182,
+  "cameraTiltDeg": 18.0,
+  "knobAspectY": 0.9511,
+  "shellMm": {
+    "w": 465.0,
+    "h": 247.48,
+    "d": 46.0
+  },
+  "chordButtons": [
+    {
+      "name": "BTN_CHORD_Db_MAJ",
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "rowKey": "maj",
+      "root": "Db",
+      "label": "Db",
+      "colorRole": "key_white",
+      "symbol": null,
+      "archetype": "white",
+      "box": {
+        "x": 25.0524,
+        "y": 36.4938,
+        "w": 2.312,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 25.2975,
+        "y": 36.8989,
+        "w": 1.7638,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_Ab_MAJ",
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "rowKey": "maj",
+      "root": "Ab",
+      "label": "Ab",
+      "colorRole": "key_white",
+      "symbol": null,
+      "archetype": "white",
+      "box": {
+        "x": 27.6243,
+        "y": 36.4938,
+        "w": 2.2966,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 27.8686,
+        "y": 36.8989,
+        "w": 1.7568,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_Eb_MAJ",
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "rowKey": "maj",
+      "root": "Eb",
+      "label": "Eb",
+      "colorRole": "key_white",
+      "symbol": "arrow_down",
+      "archetype": "white_arrow_down",
+      "box": {
+        "x": 30.1962,
+        "y": 36.4938,
+        "w": 2.2813,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 30.4397,
+        "y": 36.8989,
+        "w": 1.7498,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_Bb_MAJ",
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "rowKey": "maj",
+      "root": "Bb",
+      "label": "Bb",
+      "colorRole": "key_white",
+      "symbol": "arrow_up",
+      "archetype": "white_arrow_up",
+      "box": {
+        "x": 32.7681,
+        "y": 36.4938,
+        "w": 2.266,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 33.0108,
+        "y": 36.8989,
+        "w": 1.7427,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_F_MAJ",
+      "index": 4,
+      "row": 0,
+      "col": 4,
+      "rowKey": "maj",
+      "root": "F",
+      "label": "F",
+      "colorRole": "key_white",
+      "symbol": null,
+      "archetype": "white",
+      "box": {
+        "x": 35.3401,
+        "y": 36.4938,
+        "w": 2.2506,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 35.582,
+        "y": 36.8989,
+        "w": 1.7357,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_C_MAJ",
+      "index": 5,
+      "row": 0,
+      "col": 5,
+      "rowKey": "maj",
+      "root": "C",
+      "label": "C",
+      "colorRole": "key_white",
+      "symbol": null,
+      "archetype": "white",
+      "box": {
+        "x": 37.912,
+        "y": 36.4938,
+        "w": 2.2353,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 38.1531,
+        "y": 36.8989,
+        "w": 1.7287,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_G_MAJ",
+      "index": 6,
+      "row": 0,
+      "col": 6,
+      "rowKey": "maj",
+      "root": "G",
+      "label": "G",
+      "colorRole": "key_white",
+      "symbol": null,
+      "archetype": "white",
+      "box": {
+        "x": 40.4839,
+        "y": 36.4938,
+        "w": 2.22,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 40.7242,
+        "y": 36.8989,
+        "w": 1.7216,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_D_MAJ",
+      "index": 7,
+      "row": 0,
+      "col": 7,
+      "rowKey": "maj",
+      "root": "D",
+      "label": "D",
+      "colorRole": "key_white",
+      "symbol": null,
+      "archetype": "white",
+      "box": {
+        "x": 43.0558,
+        "y": 36.4938,
+        "w": 2.2047,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 43.2953,
+        "y": 36.8989,
+        "w": 1.7146,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_A_MAJ",
+      "index": 8,
+      "row": 0,
+      "col": 8,
+      "rowKey": "maj",
+      "root": "A",
+      "label": "A",
+      "colorRole": "key_white",
+      "symbol": "bullseye",
+      "archetype": "white_bullseye",
+      "box": {
+        "x": 45.6277,
+        "y": 36.4938,
+        "w": 2.1893,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 45.8664,
+        "y": 36.8989,
+        "w": 1.7076,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_E_MAJ",
+      "index": 9,
+      "row": 0,
+      "col": 9,
+      "rowKey": "maj",
+      "root": "E",
+      "label": "E",
+      "colorRole": "key_white",
+      "symbol": "bullseye",
+      "archetype": "white_bullseye",
+      "box": {
+        "x": 48.1997,
+        "y": 36.4938,
+        "w": 2.1762,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 48.4376,
+        "y": 36.8989,
+        "w": 1.7009,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_B_MAJ",
+      "index": 10,
+      "row": 0,
+      "col": 10,
+      "rowKey": "maj",
+      "root": "B",
+      "label": "B",
+      "colorRole": "key_white",
+      "symbol": "bullseye",
+      "archetype": "white_bullseye",
+      "box": {
+        "x": 50.767,
+        "y": 36.4938,
+        "w": 2.1808,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 51.0059,
+        "y": 36.8989,
+        "w": 1.7036,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_Gb_MAJ",
+      "index": 11,
+      "row": 0,
+      "col": 11,
+      "rowKey": "maj",
+      "root": "Gb",
+      "label": "F#",
+      "colorRole": "key_white",
+      "symbol": null,
+      "archetype": "white",
+      "box": {
+        "x": 53.3236,
+        "y": 36.4938,
+        "w": 2.1962,
+        "h": 4.7916
+      },
+      "capBox": {
+        "x": 53.57,
+        "y": 36.8989,
+        "w": 1.7107,
+        "h": 3.5892
+      }
+    },
+    {
+      "name": "BTN_CHORD_Db_MIN",
+      "index": 12,
+      "row": 1,
+      "col": 0,
+      "rowKey": "min",
+      "root": "Db",
+      "label": "Db",
+      "colorRole": "key_white",
+      "symbol": null,
+      "archetype": "white",
+      "box": {
+        "x": 26.1182,
+        "y": 42.5966,
+        "w": 2.3163,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 26.3641,
+        "y": 43.0055,
+        "w": 1.7691,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_Ab_MIN",
+      "index": 13,
+      "row": 1,
+      "col": 1,
+      "rowKey": "min",
+      "root": "Ab",
+      "label": "Ab",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 28.7022,
+        "y": 42.5966,
+        "w": 2.3009,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 28.9473,
+        "y": 43.0055,
+        "w": 1.762,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_Eb_MIN",
+      "index": 14,
+      "row": 1,
+      "col": 2,
+      "rowKey": "min",
+      "root": "Eb",
+      "label": "Eb",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 31.2862,
+        "y": 42.5966,
+        "w": 2.2854,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 31.5304,
+        "y": 43.0055,
+        "w": 1.7549,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_Bb_MIN",
+      "index": 15,
+      "row": 1,
+      "col": 3,
+      "rowKey": "min",
+      "root": "Bb",
+      "label": "Bb",
+      "colorRole": "key_white",
+      "symbol": null,
+      "archetype": "white",
+      "box": {
+        "x": 33.8701,
+        "y": 42.5966,
+        "w": 2.2699,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 34.1136,
+        "y": 43.0055,
+        "w": 1.7478,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_F_MIN",
+      "index": 16,
+      "row": 1,
+      "col": 4,
+      "rowKey": "min",
+      "root": "F",
+      "label": "F",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 36.4541,
+        "y": 42.5966,
+        "w": 2.2544,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 36.6967,
+        "y": 43.0055,
+        "w": 1.7407,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_C_MIN",
+      "index": 17,
+      "row": 1,
+      "col": 5,
+      "rowKey": "min",
+      "root": "C",
+      "label": "C",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 39.038,
+        "y": 42.5966,
+        "w": 2.239,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 39.2799,
+        "y": 43.0055,
+        "w": 1.7336,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_G_MIN",
+      "index": 18,
+      "row": 1,
+      "col": 6,
+      "rowKey": "min",
+      "root": "G",
+      "label": "G",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 41.622,
+        "y": 42.5966,
+        "w": 2.2235,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 41.8631,
+        "y": 43.0055,
+        "w": 1.7265,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_D_MIN",
+      "index": 19,
+      "row": 1,
+      "col": 7,
+      "rowKey": "min",
+      "root": "D",
+      "label": "D",
+      "colorRole": "key_white",
+      "symbol": null,
+      "archetype": "white",
+      "box": {
+        "x": 44.206,
+        "y": 42.5966,
+        "w": 2.208,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 44.4462,
+        "y": 43.0055,
+        "w": 1.7194,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_A_MIN",
+      "index": 20,
+      "row": 1,
+      "col": 8,
+      "rowKey": "min",
+      "root": "A",
+      "label": "A",
+      "colorRole": "key_grey",
+      "symbol": "bracket_c",
+      "archetype": "grey_bracket_c",
+      "box": {
+        "x": 46.7899,
+        "y": 42.5966,
+        "w": 2.1926,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 47.0294,
+        "y": 43.0055,
+        "w": 1.7123,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_E_MIN",
+      "index": 21,
+      "row": 1,
+      "col": 9,
+      "rowKey": "min",
+      "root": "E",
+      "label": "E",
+      "colorRole": "key_grey",
+      "symbol": "bracket_c",
+      "archetype": "grey_bracket_c",
+      "box": {
+        "x": 49.3739,
+        "y": 42.5966,
+        "w": 2.1864,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 49.6125,
+        "y": 43.0055,
+        "w": 1.7089,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_B_MIN",
+      "index": 22,
+      "row": 1,
+      "col": 10,
+      "rowKey": "min",
+      "root": "B",
+      "label": "B",
+      "colorRole": "key_white",
+      "symbol": "bracket_c",
+      "archetype": "white_bracket_c",
+      "box": {
+        "x": 51.9461,
+        "y": 42.5966,
+        "w": 2.1981,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 52.1896,
+        "y": 43.0055,
+        "w": 1.7149,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_Gb_MIN",
+      "index": 23,
+      "row": 1,
+      "col": 11,
+      "rowKey": "min",
+      "root": "Gb",
+      "label": "F#",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 54.5146,
+        "y": 42.5966,
+        "w": 2.2136,
+        "h": 4.8185
+      },
+      "capBox": {
+        "x": 54.7657,
+        "y": 43.0055,
+        "w": 1.722,
+        "h": 3.6229
+      }
+    },
+    {
+      "name": "BTN_CHORD_Db_7TH",
+      "index": 24,
+      "row": 2,
+      "col": 0,
+      "rowKey": "seventh",
+      "root": "Db",
+      "label": "Db",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 27.1941,
+        "y": 48.7566,
+        "w": 2.3207,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 27.4408,
+        "y": 49.1694,
+        "w": 1.7745,
+        "h": 3.657
+      }
+    },
+    {
+      "name": "BTN_CHORD_Ab_7TH",
+      "index": 25,
+      "row": 2,
+      "col": 1,
+      "rowKey": "seventh",
+      "root": "Ab",
+      "label": "Ab",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 29.7902,
+        "y": 48.7566,
+        "w": 2.3051,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 30.0361,
+        "y": 49.1694,
+        "w": 1.7673,
+        "h": 3.657
+      }
+    },
+    {
+      "name": "BTN_CHORD_Eb_7TH",
+      "index": 26,
+      "row": 2,
+      "col": 2,
+      "rowKey": "seventh",
+      "root": "Eb",
+      "label": "Eb",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 32.3863,
+        "y": 48.7566,
+        "w": 2.2895,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 32.6314,
+        "y": 49.1694,
+        "w": 1.7601,
+        "h": 3.657
+      }
+    },
+    {
+      "name": "BTN_CHORD_Bb_7TH",
+      "index": 27,
+      "row": 2,
+      "col": 3,
+      "rowKey": "seventh",
+      "root": "Bb",
+      "label": "Bb",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 34.9825,
+        "y": 48.7566,
+        "w": 2.2738,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 35.2267,
+        "y": 49.1694,
+        "w": 1.753,
+        "h": 3.657
+      }
+    },
+    {
+      "name": "BTN_CHORD_F_7TH",
+      "index": 28,
+      "row": 2,
+      "col": 4,
+      "rowKey": "seventh",
+      "root": "F",
+      "label": "F",
+      "colorRole": "key_grey",
+      "symbol": "triangle",
+      "archetype": "grey_triangle",
+      "box": {
+        "x": 37.5786,
+        "y": 48.7566,
+        "w": 2.2582,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 37.822,
+        "y": 49.1694,
+        "w": 1.7458,
+        "h": 3.657
+      }
+    },
+    {
+      "name": "BTN_CHORD_C_7TH",
+      "index": 29,
+      "row": 2,
+      "col": 5,
+      "rowKey": "seventh",
+      "root": "C",
+      "label": "C",
+      "colorRole": "key_grey",
+      "symbol": "triangle",
+      "archetype": "grey_triangle",
+      "box": {
+        "x": 40.1747,
+        "y": 48.7566,
+        "w": 2.2426,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 40.4173,
+        "y": 49.1694,
+        "w": 1.7386,
+        "h": 3.657
+      }
+    },
+    {
+      "name": "BTN_CHORD_G_7TH",
+      "index": 30,
+      "row": 2,
+      "col": 6,
+      "rowKey": "seventh",
+      "root": "G",
+      "label": "G",
+      "colorRole": "key_grey",
+      "symbol": "triangle",
+      "archetype": "grey_triangle",
+      "box": {
+        "x": 42.7708,
+        "y": 48.7566,
+        "w": 2.227,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 43.0126,
+        "y": 49.1694,
+        "w": 1.7314,
+        "h": 3.657
+      }
+    },
+    {
+      "name": "BTN_CHORD_D_7TH",
+      "index": 31,
+      "row": 2,
+      "col": 7,
+      "rowKey": "seventh",
+      "root": "D",
+      "label": "D",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 45.3669,
+        "y": 48.7566,
+        "w": 2.2114,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 45.6079,
+        "y": 49.1694,
+        "w": 1.7243,
+        "h": 3.657
+      }
+    },
+    {
+      "name": "BTN_CHORD_A_7TH",
+      "index": 32,
+      "row": 2,
+      "col": 8,
+      "rowKey": "seventh",
+      "root": "A",
+      "label": "A",
+      "colorRole": "key_grey",
+      "symbol": "cross",
+      "archetype": "grey_cross",
+      "box": {
+        "x": 47.963,
+        "y": 48.7566,
+        "w": 2.1967,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 48.2033,
+        "y": 49.1694,
+        "w": 1.7171,
+        "h": 3.657
+      }
+    },
+    {
+      "name": "BTN_CHORD_E_7TH",
+      "index": 33,
+      "row": 2,
+      "col": 9,
+      "rowKey": "seventh",
+      "root": "E",
+      "label": "E",
+      "colorRole": "key_grey",
+      "symbol": "cross",
+      "archetype": "grey_cross",
+      "box": {
+        "x": 50.5558,
+        "y": 48.7566,
+        "w": 2.2001,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 50.7963,
+        "y": 49.1694,
+        "w": 1.7191,
+        "h": 3.657
+      }
+    },
+    {
+      "name": "BTN_CHORD_B_7TH",
+      "index": 34,
+      "row": 2,
+      "col": 10,
+      "rowKey": "seventh",
+      "root": "B",
+      "label": "B",
+      "colorRole": "key_grey",
+      "symbol": "cross",
+      "archetype": "grey_cross",
+      "box": {
+        "x": 53.1363,
+        "y": 48.7566,
+        "w": 2.2157,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 53.3845,
+        "y": 49.1694,
+        "w": 1.7263,
+        "h": 3.657
+      }
+    },
+    {
+      "name": "BTN_CHORD_Gb_7TH",
+      "index": 35,
+      "row": 2,
+      "col": 11,
+      "rowKey": "seventh",
+      "root": "Gb",
+      "label": "F#",
+      "colorRole": "key_grey",
+      "symbol": null,
+      "archetype": "grey",
+      "box": {
+        "x": 55.7168,
+        "y": 48.7566,
+        "w": 2.2313,
+        "h": 4.8457
+      },
+      "capBox": {
+        "x": 55.9726,
+        "y": 49.1694,
+        "w": 1.7334,
+        "h": 3.657
+      }
+    }
+  ],
+  "leftButtons": [
+    {
+      "name": "BTN_POWER",
+      "shape": "rect",
+      "colorRole": "accent_red",
+      "box": {
+        "x": 14.2563,
+        "y": 18.133,
+        "w": 2.4686,
+        "h": 4.8698
+      },
+      "capBox": {
+        "x": 14.5421,
+        "y": 18.5925,
+        "w": 1.8074,
+        "h": 3.49
+      },
+      "param": "power"
+    },
+    {
+      "name": "BTN_RHYTHM_BANK",
+      "shape": "rect",
+      "colorRole": "bank_accent",
+      "box": {
+        "x": 5.9383,
+        "y": 40.906,
+        "w": 2.4851,
+        "h": 4.9713
+      },
+      "capBox": {
+        "x": 6.2322,
+        "y": 41.3819,
+        "w": 1.783,
+        "h": 3.6145
+      },
+      "param": "rhythmBank"
+    },
+    {
+      "name": "BTN_RHYTHM_01",
+      "shape": "rect",
+      "colorRole": "key_grey",
+      "box": {
+        "x": 8.5594,
+        "y": 40.906,
+        "w": 2.4687,
+        "h": 4.9713
+      },
+      "capBox": {
+        "x": 8.8523,
+        "y": 41.3819,
+        "w": 1.7758,
+        "h": 3.6145
+      },
+      "styles": [
+        "rock1",
+        "march"
+      ],
+      "top_label": "rock 1",
+      "bot_label": "march"
+    },
+    {
+      "name": "BTN_RHYTHM_02",
+      "shape": "rect",
+      "colorRole": "key_grey",
+      "box": {
+        "x": 11.1804,
+        "y": 40.906,
+        "w": 2.4524,
+        "h": 4.9713
+      },
+      "capBox": {
+        "x": 11.4724,
+        "y": 41.3819,
+        "w": 1.7686,
+        "h": 3.6145
+      },
+      "styles": [
+        "rock2",
+        "tango"
+      ],
+      "top_label": "rock 2",
+      "bot_label": "tango"
+    },
+    {
+      "name": "BTN_RHYTHM_03",
+      "shape": "rect",
+      "colorRole": "key_grey",
+      "box": {
+        "x": 13.8213,
+        "y": 40.906,
+        "w": 2.4359,
+        "h": 4.9713
+      },
+      "capBox": {
+        "x": 14.1124,
+        "y": 41.3819,
+        "w": 1.7613,
+        "h": 3.6145
+      },
+      "styles": [
+        "disco",
+        "blues"
+      ],
+      "top_label": "disco",
+      "bot_label": "blues"
+    },
+    {
+      "name": "BTN_RHYTHM_04",
+      "shape": "rect",
+      "colorRole": "key_grey",
+      "box": {
+        "x": 16.4424,
+        "y": 40.906,
+        "w": 2.4195,
+        "h": 4.9713
+      },
+      "capBox": {
+        "x": 16.7325,
+        "y": 41.3819,
+        "w": 1.7541,
+        "h": 3.6145
+      },
+      "styles": [
+        "latin",
+        "swing"
+      ],
+      "top_label": "latin",
+      "bot_label": "swing"
+    },
+    {
+      "name": "BTN_RHYTHM_05",
+      "shape": "rect",
+      "colorRole": "key_grey",
+      "box": {
+        "x": 19.0635,
+        "y": 40.906,
+        "w": 2.4032,
+        "h": 4.9713
+      },
+      "capBox": {
+        "x": 19.3526,
+        "y": 41.3819,
+        "w": 1.7469,
+        "h": 3.6145
+      },
+      "styles": [
+        "country",
+        "waltz"
+      ],
+      "top_label": "country",
+      "bot_label": "waltz"
+    },
+    {
+      "name": "BTN_AUTOBASS",
+      "shape": "rect",
+      "colorRole": "accent_black",
+      "box": {
+        "x": 9.1516,
+        "y": 48.0467,
+        "w": 2.5578,
+        "h": 5.0033
+      },
+      "capBox": {
+        "x": 9.446,
+        "y": 48.5278,
+        "w": 1.8634,
+        "h": 3.6541
+      },
+      "param": "autoBass"
+    },
+    {
+      "name": "BTN_MEM_POWER",
+      "shape": "rect",
+      "colorRole": "mem_accent",
+      "box": {
+        "x": 12.2098,
+        "y": 62.6692,
+        "w": 2.5666,
+        "h": 5.0689
+      },
+      "capBox": {
+        "x": 12.5063,
+        "y": 63.161,
+        "w": 1.8755,
+        "h": 3.7357
+      },
+      "param": "memory"
+    },
+    {
+      "name": "BTN_MEM_REC",
+      "shape": "rect",
+      "colorRole": "key_grey",
+      "box": {
+        "x": 14.5313,
+        "y": 62.6692,
+        "w": 2.5519,
+        "h": 5.0689
+      },
+      "capBox": {
+        "x": 14.8269,
+        "y": 63.161,
+        "w": 1.869,
+        "h": 3.7357
+      },
+      "action": "chord-memory-rec"
+    },
+    {
+      "name": "BTN_MEM_DEL",
+      "shape": "rect",
+      "colorRole": "key_grey",
+      "box": {
+        "x": 17.0749,
+        "y": 62.6692,
+        "w": 2.5358,
+        "h": 5.0689
+      },
+      "capBox": {
+        "x": 17.3696,
+        "y": 63.161,
+        "w": 1.8619,
+        "h": 3.7357
+      },
+      "action": "chord-memory-clear"
+    },
+    {
+      "name": "BTN_MEM_ENTER",
+      "shape": "pill",
+      "colorRole": "accent_black",
+      "box": {
+        "x": 14.6758,
+        "y": 71.4875,
+        "w": 5.037,
+        "h": 5.1279
+      },
+      "capBox": {
+        "x": 14.9734,
+        "y": 71.986,
+        "w": 4.353,
+        "h": 3.786
+      },
+      "action": "chord-memory-play"
+    }
+  ],
+  "knobs": [
+    {
+      "name": "KNOB_MASTER_VOL",
+      "kind": "single",
+      "box": {
+        "x": 17.5606,
+        "y": 15.721,
+        "w": 4.441,
+        "h": 7.6713
+      },
+      "topCenterOffsetY": -4.22,
+      "minDeg": -135.0,
+      "maxDeg": 135.0,
+      "param": "masterVolume",
+      "topCircle": {
+        "cx": 19.7344,
+        "cy": 19.2398,
+        "rx": 1.7196,
+        "ry": 2.9042,
+        "aspectY": 0.9289
+      }
+    },
+    {
+      "name": "KNOB_SONIC_DUAL",
+      "kind": "dual",
+      "box": {
+        "x": 9.3683,
+        "y": 25.983,
+        "w": 4.4286,
+        "h": 7.549
+      },
+      "topCenterOffsetY": -4.06,
+      "minDeg": -135.0,
+      "maxDeg": 135.0,
+      "outerName": "KNOB_HARP_VOL",
+      "outerParam": "harpVolume",
+      "innerName": "KNOB_VOICE_BLEND",
+      "innerParam": "voiceBlend",
+      "innerRatio": 0.6591,
+      "outerCircle": {
+        "cx": 11.5684,
+        "cy": 29.6598,
+        "rx": 1.673,
+        "ry": 2.8484,
+        "aspectY": 0.9364
+      },
+      "innerCircle": {
+        "cx": 11.5198,
+        "cy": 29.4539,
+        "rx": 1.0947,
+        "ry": 1.8635,
+        "aspectY": 0.9363
+      }
+    },
+    {
+      "name": "KNOB_SUSTAIN",
+      "kind": "single",
+      "box": {
+        "x": 13.267,
+        "y": 25.9497,
+        "w": 4.434,
+        "h": 7.6158
+      },
+      "topCenterOffsetY": -4.02,
+      "minDeg": -135.0,
+      "maxDeg": 135.0,
+      "param": "harpSustain",
+      "topCircle": {
+        "cx": 15.4287,
+        "cy": 29.4576,
+        "rx": 1.6945,
+        "ry": 2.8845,
+        "aspectY": 0.9363
+      }
+    },
+    {
+      "name": "KNOB_CHORD_DUAL",
+      "kind": "dual",
+      "box": {
+        "x": 17.2071,
+        "y": 25.983,
+        "w": 4.3574,
+        "h": 7.549
+      },
+      "topCenterOffsetY": -4.06,
+      "minDeg": -135.0,
+      "maxDeg": 135.0,
+      "outerName": "KNOB_SOLO_VOL",
+      "outerParam": "soloVolume",
+      "innerName": "KNOB_CHORD_VOL",
+      "innerParam": "chordVolume",
+      "innerRatio": 0.6591,
+      "outerCircle": {
+        "cx": 19.3764,
+        "cy": 29.6598,
+        "rx": 1.673,
+        "ry": 2.8484,
+        "aspectY": 0.9364
+      },
+      "innerCircle": {
+        "cx": 19.3376,
+        "cy": 29.4539,
+        "rx": 1.0947,
+        "ry": 1.8635,
+        "aspectY": 0.9363
+      }
+    },
+    {
+      "name": "KNOB_TEMPO",
+      "kind": "single",
+      "box": {
+        "x": 12.2652,
+        "y": 46.9372,
+        "w": 4.598,
+        "h": 7.9117
+      },
+      "topCenterOffsetY": -3.42,
+      "minDeg": -135.0,
+      "maxDeg": 135.0,
+      "param": "tempo",
+      "topCircle": {
+        "cx": 14.5066,
+        "cy": 50.6292,
+        "rx": 1.7614,
+        "ry": 3.0472,
+        "aspectY": 0.9515
+      }
+    },
+    {
+      "name": "KNOB_RHYTHM_VOL",
+      "kind": "single",
+      "box": {
+        "x": 16.2689,
+        "y": 46.9372,
+        "w": 4.5604,
+        "h": 7.9117
+      },
+      "topCenterOffsetY": -3.42,
+      "minDeg": -135.0,
+      "maxDeg": 135.0,
+      "param": "rhythmVolume",
+      "topCircle": {
+        "cx": 18.4991,
+        "cy": 50.6292,
+        "rx": 1.7614,
+        "ry": 3.0472,
+        "aspectY": 0.9515
+      }
+    }
+  ],
+  "leds": [
+    {
+      "name": "LED_POWER",
+      "param": "power",
+      "domeCircle": {
+        "cx": 15.6106,
+        "cy": 17.3562,
+        "rx": 0.3102,
+        "ry": 0.5231,
+        "aspectY": 0.9276
+      },
+      "box": {
+        "x": 15.3004,
+        "y": 16.8331,
+        "w": 0.6204,
+        "h": 1.0462
+      },
+      "onPixelBox": [
+        561,
+        328,
+        77,
+        77
+      ],
+      "onBox": {
+        "x": 14.6094,
+        "y": 15.5303,
+        "w": 2.0052,
+        "h": 3.6458
+      }
+    },
+    {
+      "name": "LED_MEMORY",
+      "param": "memory",
+      "domeCircle": {
+        "cx": 10.5383,
+        "cy": 59.6302,
+        "rx": 0.3203,
+        "ry": 0.558,
+        "aspectY": 0.958
+      },
+      "box": {
+        "x": 10.218,
+        "y": 59.0722,
+        "w": 0.6406,
+        "h": 1.116
+      },
+      "onPixelBox": [
+        366,
+        1221,
+        77,
+        77
+      ],
+      "onBox": {
+        "x": 9.5312,
+        "y": 57.8125,
+        "w": 2.0052,
+        "h": 3.6458
+      }
+    }
+  ],
+  "strumplate": {
+    "strip": {
+      "x": 60.5169,
+      "y": 16.6766,
+      "w": 3.9423,
+      "h": 41.5727
+    },
+    "stripQuad": [
+      [
+        60.5197,
+        16.6833
+      ],
+      [
+        64.0069,
+        16.6833
+      ],
+      [
+        64.4586,
+        58.2123
+      ],
+      [
+        60.859,
+        58.2123
+      ]
+    ],
+    "mute": {
+      "x": 65.8176,
+      "y": 22.5158,
+      "w": 1.7462,
+      "h": 2.1642
+    },
+    "muteQuad": [
+      [
+        65.822,
+        22.5224
+      ],
+      [
+        67.5345,
+        22.5224
+      ],
+      [
+        67.5632,
+        24.6348
+      ],
+      [
+        65.8478,
+        24.6348
+      ]
+    ],
+    "zones": [
+      {
+        "name": "STRUM_ZONE_01",
+        "index": 0,
+        "box": {
+          "x": 60.8299,
+          "y": 54.6495,
+          "w": 3.6288,
+          "h": 3.5628
+        },
+        "quad": [
+          [
+            60.8299,
+            54.6495
+          ],
+          [
+            64.4199,
+            54.6495
+          ],
+          [
+            64.4586,
+            58.2123
+          ],
+          [
+            60.859,
+            58.2123
+          ]
+        ]
+      },
+      {
+        "name": "STRUM_ZONE_02",
+        "index": 1,
+        "box": {
+          "x": 60.8009,
+          "y": 51.1058,
+          "w": 3.619,
+          "h": 3.5437
+        },
+        "quad": [
+          [
+            60.8009,
+            51.1058
+          ],
+          [
+            64.3813,
+            51.1058
+          ],
+          [
+            64.4199,
+            54.6495
+          ],
+          [
+            60.8299,
+            54.6495
+          ]
+        ]
+      },
+      {
+        "name": "STRUM_ZONE_03",
+        "index": 2,
+        "box": {
+          "x": 60.7721,
+          "y": 47.581,
+          "w": 3.6092,
+          "h": 3.5248
+        },
+        "quad": [
+          [
+            60.7721,
+            47.581
+          ],
+          [
+            64.343,
+            47.581
+          ],
+          [
+            64.3813,
+            51.1058
+          ],
+          [
+            60.8009,
+            51.1058
+          ]
+        ]
+      },
+      {
+        "name": "STRUM_ZONE_04",
+        "index": 3,
+        "box": {
+          "x": 60.7435,
+          "y": 44.0749,
+          "w": 3.5995,
+          "h": 3.5061
+        },
+        "quad": [
+          [
+            60.7435,
+            44.0749
+          ],
+          [
+            64.3049,
+            44.0749
+          ],
+          [
+            64.343,
+            47.581
+          ],
+          [
+            60.7721,
+            47.581
+          ]
+        ]
+      },
+      {
+        "name": "STRUM_ZONE_05",
+        "index": 4,
+        "box": {
+          "x": 60.715,
+          "y": 40.5874,
+          "w": 3.5899,
+          "h": 3.4875
+        },
+        "quad": [
+          [
+            60.715,
+            40.5874
+          ],
+          [
+            64.2669,
+            40.5874
+          ],
+          [
+            64.3049,
+            44.0749
+          ],
+          [
+            60.7435,
+            44.0749
+          ]
+        ]
+      },
+      {
+        "name": "STRUM_ZONE_06",
+        "index": 5,
+        "box": {
+          "x": 60.6867,
+          "y": 37.1183,
+          "w": 3.5803,
+          "h": 3.469
+        },
+        "quad": [
+          [
+            60.6867,
+            37.1183
+          ],
+          [
+            64.2292,
+            37.1183
+          ],
+          [
+            64.2669,
+            40.5874
+          ],
+          [
+            60.715,
+            40.5874
+          ]
+        ]
+      },
+      {
+        "name": "STRUM_ZONE_07",
+        "index": 6,
+        "box": {
+          "x": 60.6585,
+          "y": 33.6676,
+          "w": 3.5707,
+          "h": 3.4507
+        },
+        "quad": [
+          [
+            60.6585,
+            33.6676
+          ],
+          [
+            64.1917,
+            33.6676
+          ],
+          [
+            64.2292,
+            37.1183
+          ],
+          [
+            60.6867,
+            37.1183
+          ]
+        ]
+      },
+      {
+        "name": "STRUM_ZONE_08",
+        "index": 7,
+        "box": {
+          "x": 60.6304,
+          "y": 30.235,
+          "w": 3.5612,
+          "h": 3.4326
+        },
+        "quad": [
+          [
+            60.6304,
+            30.235
+          ],
+          [
+            64.1543,
+            30.235
+          ],
+          [
+            64.1917,
+            33.6676
+          ],
+          [
+            60.6585,
+            33.6676
+          ]
+        ]
+      },
+      {
+        "name": "STRUM_ZONE_09",
+        "index": 8,
+        "box": {
+          "x": 60.6025,
+          "y": 26.8204,
+          "w": 3.5518,
+          "h": 3.4146
+        },
+        "quad": [
+          [
+            60.6025,
+            26.8204
+          ],
+          [
+            64.1172,
+            26.8204
+          ],
+          [
+            64.1543,
+            30.235
+          ],
+          [
+            60.6304,
+            30.235
+          ]
+        ]
+      },
+      {
+        "name": "STRUM_ZONE_10",
+        "index": 9,
+        "box": {
+          "x": 60.5748,
+          "y": 23.4237,
+          "w": 3.5424,
+          "h": 3.3967
+        },
+        "quad": [
+          [
+            60.5748,
+            23.4237
+          ],
+          [
+            64.0803,
+            23.4237
+          ],
+          [
+            64.1172,
+            26.8204
+          ],
+          [
+            60.6025,
+            26.8204
+          ]
+        ]
+      },
+      {
+        "name": "STRUM_ZONE_11",
+        "index": 10,
+        "box": {
+          "x": 60.5472,
+          "y": 20.0447,
+          "w": 3.5331,
+          "h": 3.379
+        },
+        "quad": [
+          [
+            60.5472,
+            20.0447
+          ],
+          [
+            64.0435,
+            20.0447
+          ],
+          [
+            64.0803,
+            23.4237
+          ],
+          [
+            60.5748,
+            23.4237
+          ]
+        ]
+      },
+      {
+        "name": "STRUM_ZONE_12",
+        "index": 11,
+        "box": {
+          "x": 60.5197,
+          "y": 16.6833,
+          "w": 3.5238,
+          "h": 3.3614
+        },
+        "quad": [
+          [
+            60.5197,
+            16.6833
+          ],
+          [
+            64.0069,
+            16.6833
+          ],
+          [
+            64.0435,
+            20.0447
+          ],
+          [
+            60.5472,
+            20.0447
+          ]
+        ]
+      }
+    ]
+  },
+  "filmstripFrames": 25,
+  "filmstripMeta": {
+    "KNOB_MASTER_VOL": {
+      "kind": "single",
+      "obj": "KNOB_MASTER_VOL",
+      "circle": {
+        "cx": 19.7344,
+        "cy": 19.2398,
+        "rx": 1.7196,
+        "ry": 2.9042,
+        "aspectY": 0.9289
+      },
+      "pixelBox": [
+        685,
+        339,
+        145,
+        135
+      ],
+      "box": {
+        "x": 17.8385,
+        "y": 16.0511,
+        "w": 3.776,
+        "h": 6.392
+      }
+    },
+    "KNOB_HARP_VOL": {
+      "kind": "dual_outer",
+      "obj": "KNOB_HARP_VOL",
+      "hideMark": "KNOB_VOICE_BLEND_MARK",
+      "circle": {
+        "cx": 11.5684,
+        "cy": 29.6598,
+        "rx": 1.673,
+        "ry": 2.8484,
+        "aspectY": 0.9364
+      },
+      "innerCircle": {
+        "cx": 11.5198,
+        "cy": 29.4539,
+        "rx": 1.0947,
+        "ry": 1.8635,
+        "aspectY": 0.9363
+      },
+      "pixelBox": [
+        373,
+        560,
+        142,
+        133
+      ],
+      "box": {
+        "x": 9.7135,
+        "y": 26.5152,
+        "w": 3.6979,
+        "h": 6.2973
+      }
+    },
+    "KNOB_VOICE_BLEND": {
+      "kind": "dual_inner",
+      "obj": "KNOB_VOICE_BLEND",
+      "hideMark": "KNOB_HARP_VOL_MARK",
+      "circle": {
+        "cx": 11.5198,
+        "cy": 29.4539,
+        "rx": 1.0947,
+        "ry": 1.8635,
+        "aspectY": 0.9363
+      },
+      "pixelBox": [
+        394,
+        576,
+        97,
+        92
+      ],
+      "box": {
+        "x": 10.2604,
+        "y": 27.2727,
+        "w": 2.526,
+        "h": 4.3561
+      }
+    },
+    "KNOB_SUSTAIN": {
+      "kind": "single",
+      "obj": "KNOB_SUSTAIN",
+      "circle": {
+        "cx": 15.4287,
+        "cy": 29.4576,
+        "rx": 1.6945,
+        "ry": 2.8845,
+        "aspectY": 0.9363
+      },
+      "pixelBox": [
+        521,
+        555,
+        143,
+        135
+      ],
+      "box": {
+        "x": 13.5677,
+        "y": 26.2784,
+        "w": 3.724,
+        "h": 6.392
+      }
+    },
+    "KNOB_SOLO_VOL": {
+      "kind": "dual_outer",
+      "obj": "KNOB_SOLO_VOL",
+      "hideMark": "KNOB_CHORD_VOL_MARK",
+      "circle": {
+        "cx": 19.3764,
+        "cy": 29.6598,
+        "rx": 1.673,
+        "ry": 2.8484,
+        "aspectY": 0.9364
+      },
+      "innerCircle": {
+        "cx": 19.3376,
+        "cy": 29.4539,
+        "rx": 1.0947,
+        "ry": 1.8635,
+        "aspectY": 0.9363
+      },
+      "pixelBox": [
+        673,
+        560,
+        142,
+        133
+      ],
+      "box": {
+        "x": 17.526,
+        "y": 26.5152,
+        "w": 3.6979,
+        "h": 6.2973
+      }
+    },
+    "KNOB_CHORD_VOL": {
+      "kind": "dual_inner",
+      "obj": "KNOB_CHORD_VOL",
+      "hideMark": "KNOB_SOLO_VOL_MARK",
+      "circle": {
+        "cx": 19.3376,
+        "cy": 29.4539,
+        "rx": 1.0947,
+        "ry": 1.8635,
+        "aspectY": 0.9363
+      },
+      "pixelBox": [
+        694,
+        576,
+        97,
+        92
+      ],
+      "box": {
+        "x": 18.0729,
+        "y": 27.2727,
+        "w": 2.526,
+        "h": 4.3561
+      }
+    },
+    "KNOB_TEMPO": {
+      "kind": "single",
+      "obj": "KNOB_TEMPO",
+      "circle": {
+        "cx": 14.5066,
+        "cy": 50.6292,
+        "rx": 1.7614,
+        "ry": 3.0472,
+        "aspectY": 0.9515
+      },
+      "pixelBox": [
+        483,
+        998,
+        148,
+        142
+      ],
+      "box": {
+        "x": 12.5781,
+        "y": 47.2538,
+        "w": 3.8542,
+        "h": 6.7235
+      }
+    },
+    "KNOB_RHYTHM_VOL": {
+      "kind": "single",
+      "obj": "KNOB_RHYTHM_VOL",
+      "circle": {
+        "cx": 18.4991,
+        "cy": 50.6292,
+        "rx": 1.7614,
+        "ry": 3.0472,
+        "aspectY": 0.9515
+      },
+      "pixelBox": [
+        636,
+        998,
+        149,
+        142
+      ],
+      "box": {
+        "x": 16.5625,
+        "y": 47.2538,
+        "w": 3.8802,
+        "h": 6.7235
+      }
+    }
+  },
+  "assets": {
+    "ivory": {
+      "base": "assets/ui/om84-ivory-base.webp",
+      "sprites": "assets/ui/om84-ivory-sprites.webp",
+      "sheetWidth": 2048,
+      "sheetHeight": 712,
+      "knobs": "assets/ui/om84-ivory-knobs.webp",
+      "knobsWidth": 3780,
+      "knobsHeight": 1024
+    },
+    "grey": {
+      "base": "assets/ui/om84-grey-base.webp",
+      "sprites": "assets/ui/om84-grey-sprites.webp",
+      "sheetWidth": 2048,
+      "sheetHeight": 712,
+      "knobs": "assets/ui/om84-grey-knobs.webp",
+      "knobsWidth": 3780,
+      "knobsHeight": 1024
+    },
+    "deskWalnut": "assets/ui/studio-desk-walnut.webp"
+  },
+  "knobFilmstrips": {
+    "KNOB_MASTER_VOL": {
+      "kind": "single",
+      "box": {
+        "x": 17.8385,
+        "y": 16.0511,
+        "w": 3.776,
+        "h": 6.392
+      },
+      "frames": 25,
+      "frameW": 145,
+      "frameH": 135,
+      "rowY": 2,
+      "pad": 2
+    },
+    "KNOB_HARP_VOL": {
+      "kind": "dual_outer",
+      "box": {
+        "x": 9.7135,
+        "y": 26.5152,
+        "w": 3.6979,
+        "h": 6.2973
+      },
+      "frames": 25,
+      "frameW": 142,
+      "frameH": 133,
+      "rowY": 139,
+      "pad": 2
+    },
+    "KNOB_VOICE_BLEND": {
+      "kind": "dual_inner",
+      "box": {
+        "x": 10.2604,
+        "y": 27.2727,
+        "w": 2.526,
+        "h": 4.3561
+      },
+      "frames": 25,
+      "frameW": 97,
+      "frameH": 92,
+      "rowY": 274,
+      "pad": 2
+    },
+    "KNOB_SUSTAIN": {
+      "kind": "single",
+      "box": {
+        "x": 13.5677,
+        "y": 26.2784,
+        "w": 3.724,
+        "h": 6.392
+      },
+      "frames": 25,
+      "frameW": 143,
+      "frameH": 135,
+      "rowY": 368,
+      "pad": 2
+    },
+    "KNOB_SOLO_VOL": {
+      "kind": "dual_outer",
+      "box": {
+        "x": 17.526,
+        "y": 26.5152,
+        "w": 3.6979,
+        "h": 6.2973
+      },
+      "frames": 25,
+      "frameW": 142,
+      "frameH": 133,
+      "rowY": 505,
+      "pad": 2
+    },
+    "KNOB_CHORD_VOL": {
+      "kind": "dual_inner",
+      "box": {
+        "x": 18.0729,
+        "y": 27.2727,
+        "w": 2.526,
+        "h": 4.3561
+      },
+      "frames": 25,
+      "frameW": 97,
+      "frameH": 92,
+      "rowY": 640,
+      "pad": 2
+    },
+    "KNOB_TEMPO": {
+      "kind": "single",
+      "box": {
+        "x": 12.5781,
+        "y": 47.2538,
+        "w": 3.8542,
+        "h": 6.7235
+      },
+      "frames": 25,
+      "frameW": 148,
+      "frameH": 142,
+      "rowY": 734,
+      "pad": 2
+    },
+    "KNOB_RHYTHM_VOL": {
+      "kind": "single",
+      "box": {
+        "x": 16.5625,
+        "y": 47.2538,
+        "w": 3.8802,
+        "h": 6.7235
+      },
+      "frames": 25,
+      "frameW": 149,
+      "frameH": 142,
+      "rowY": 878,
+      "pad": 2
+    }
+  },
+  "spriteRects": {
+    "KNOB_TEMPO_CAP": {
+      "x": 4,
+      "y": 4,
+      "w": 177,
+      "h": 167
+    },
+    "KNOB_RHYTHM_VOL_CAP": {
+      "x": 185,
+      "y": 4,
+      "w": 175,
+      "h": 167
+    },
+    "KNOB_MASTER_VOL_CAP": {
+      "x": 364,
+      "y": 4,
+      "w": 171,
+      "h": 162
+    },
+    "KNOB_SUSTAIN_CAP": {
+      "x": 539,
+      "y": 4,
+      "w": 170,
+      "h": 161
+    },
+    "KNOB_SONIC_DUAL_CAP": {
+      "x": 713,
+      "y": 4,
+      "w": 170,
+      "h": 159
+    },
+    "KNOB_CHORD_DUAL_CAP": {
+      "x": 887,
+      "y": 4,
+      "w": 167,
+      "h": 159
+    },
+    "BTN_MEM_ENTER_DOWN": {
+      "x": 1058,
+      "y": 4,
+      "w": 193,
+      "h": 108
+    },
+    "BTN_MEM_ENTER_UP": {
+      "x": 1255,
+      "y": 4,
+      "w": 193,
+      "h": 108
+    },
+    "BTN_MEM_POWER_BR_DOWN": {
+      "x": 1452,
+      "y": 4,
+      "w": 99,
+      "h": 107
+    },
+    "BTN_MEM_POWER_BR_UP": {
+      "x": 1555,
+      "y": 4,
+      "w": 99,
+      "h": 107
+    },
+    "BTN_MEM_POWER_RB_DOWN": {
+      "x": 1658,
+      "y": 4,
+      "w": 99,
+      "h": 107
+    },
+    "BTN_MEM_POWER_RB_UP": {
+      "x": 1761,
+      "y": 4,
+      "w": 99,
+      "h": 107
+    },
+    "BTN_MEM_REC_DOWN": {
+      "x": 1864,
+      "y": 4,
+      "w": 98,
+      "h": 107
+    },
+    "BTN_MEM_REC_UP": {
+      "x": 4,
+      "y": 175,
+      "w": 98,
+      "h": 107
+    },
+    "BTN_MEM_DEL_DOWN": {
+      "x": 106,
+      "y": 175,
+      "w": 97,
+      "h": 107
+    },
+    "BTN_MEM_DEL_UP": {
+      "x": 207,
+      "y": 175,
+      "w": 97,
+      "h": 107
+    },
+    "BTN_AUTOBASS_DOWN": {
+      "x": 308,
+      "y": 175,
+      "w": 98,
+      "h": 106
+    },
+    "BTN_AUTOBASS_UP": {
+      "x": 410,
+      "y": 175,
+      "w": 98,
+      "h": 106
+    },
+    "BTN_RHYTHM_01_DOWN": {
+      "x": 512,
+      "y": 175,
+      "w": 95,
+      "h": 105
+    },
+    "BTN_RHYTHM_01_UP": {
+      "x": 611,
+      "y": 175,
+      "w": 95,
+      "h": 105
+    },
+    "BTN_RHYTHM_BANK_BR_DOWN": {
+      "x": 710,
+      "y": 175,
+      "w": 95,
+      "h": 105
+    },
+    "BTN_RHYTHM_BANK_BR_UP": {
+      "x": 809,
+      "y": 175,
+      "w": 95,
+      "h": 105
+    },
+    "BTN_RHYTHM_BANK_RB_DOWN": {
+      "x": 908,
+      "y": 175,
+      "w": 95,
+      "h": 105
+    },
+    "BTN_RHYTHM_BANK_RB_UP": {
+      "x": 1007,
+      "y": 175,
+      "w": 95,
+      "h": 105
+    },
+    "BTN_RHYTHM_02_DOWN": {
+      "x": 1106,
+      "y": 175,
+      "w": 94,
+      "h": 105
+    },
+    "BTN_RHYTHM_02_UP": {
+      "x": 1204,
+      "y": 175,
+      "w": 94,
+      "h": 105
+    },
+    "BTN_RHYTHM_03_DOWN": {
+      "x": 1302,
+      "y": 175,
+      "w": 94,
+      "h": 105
+    },
+    "BTN_RHYTHM_03_UP": {
+      "x": 1400,
+      "y": 175,
+      "w": 94,
+      "h": 105
+    },
+    "BTN_RHYTHM_04_DOWN": {
+      "x": 1498,
+      "y": 175,
+      "w": 93,
+      "h": 105
+    },
+    "BTN_RHYTHM_04_UP": {
+      "x": 1595,
+      "y": 175,
+      "w": 93,
+      "h": 105
+    },
+    "BTN_RHYTHM_05_DOWN": {
+      "x": 1692,
+      "y": 175,
+      "w": 92,
+      "h": 105
+    },
+    "BTN_RHYTHM_05_UP": {
+      "x": 1788,
+      "y": 175,
+      "w": 92,
+      "h": 105
+    },
+    "BTN_POWER_DOWN": {
+      "x": 1884,
+      "y": 175,
+      "w": 95,
+      "h": 103
+    },
+    "BTN_POWER_UP": {
+      "x": 4,
+      "y": 286,
+      "w": 95,
+      "h": 103
+    },
+    "BTN_CHORD_Ab_7TH_DOWN": {
+      "x": 103,
+      "y": 286,
+      "w": 89,
+      "h": 102
+    },
+    "BTN_CHORD_Ab_7TH_UP": {
+      "x": 196,
+      "y": 286,
+      "w": 89,
+      "h": 102
+    },
+    "BTN_CHORD_Db_7TH_DOWN": {
+      "x": 289,
+      "y": 286,
+      "w": 89,
+      "h": 102
+    },
+    "BTN_CHORD_Db_7TH_UP": {
+      "x": 382,
+      "y": 286,
+      "w": 89,
+      "h": 102
+    },
+    "BTN_CHORD_Db_MIN_DOWN": {
+      "x": 475,
+      "y": 286,
+      "w": 89,
+      "h": 102
+    },
+    "BTN_CHORD_Db_MIN_UP": {
+      "x": 568,
+      "y": 286,
+      "w": 89,
+      "h": 102
+    },
+    "BTN_CHORD_Ab_MIN_DOWN": {
+      "x": 661,
+      "y": 286,
+      "w": 88,
+      "h": 102
+    },
+    "BTN_CHORD_Ab_MIN_UP": {
+      "x": 753,
+      "y": 286,
+      "w": 88,
+      "h": 102
+    },
+    "BTN_CHORD_Eb_7TH_DOWN": {
+      "x": 845,
+      "y": 286,
+      "w": 88,
+      "h": 102
+    },
+    "BTN_CHORD_Eb_7TH_UP": {
+      "x": 937,
+      "y": 286,
+      "w": 88,
+      "h": 102
+    },
+    "BTN_CHORD_Eb_MIN_DOWN": {
+      "x": 1029,
+      "y": 286,
+      "w": 88,
+      "h": 102
+    },
+    "BTN_CHORD_Eb_MIN_UP": {
+      "x": 1121,
+      "y": 286,
+      "w": 88,
+      "h": 102
+    },
+    "BTN_CHORD_Bb_7TH_DOWN": {
+      "x": 1213,
+      "y": 286,
+      "w": 87,
+      "h": 102
+    },
+    "BTN_CHORD_Bb_7TH_UP": {
+      "x": 1304,
+      "y": 286,
+      "w": 87,
+      "h": 102
+    },
+    "BTN_CHORD_Bb_MIN_DOWN": {
+      "x": 1395,
+      "y": 286,
+      "w": 87,
+      "h": 102
+    },
+    "BTN_CHORD_Bb_MIN_UP": {
+      "x": 1486,
+      "y": 286,
+      "w": 87,
+      "h": 102
+    },
+    "BTN_CHORD_F_7TH_DOWN": {
+      "x": 1577,
+      "y": 286,
+      "w": 87,
+      "h": 102
+    },
+    "BTN_CHORD_F_7TH_UP": {
+      "x": 1668,
+      "y": 286,
+      "w": 87,
+      "h": 102
+    },
+    "BTN_CHORD_F_MIN_DOWN": {
+      "x": 1759,
+      "y": 286,
+      "w": 87,
+      "h": 102
+    },
+    "BTN_CHORD_F_MIN_UP": {
+      "x": 1850,
+      "y": 286,
+      "w": 87,
+      "h": 102
+    },
+    "BTN_CHORD_C_7TH_DOWN": {
+      "x": 1941,
+      "y": 286,
+      "w": 86,
+      "h": 102
+    },
+    "BTN_CHORD_C_7TH_UP": {
+      "x": 4,
+      "y": 393,
+      "w": 86,
+      "h": 102
+    },
+    "BTN_CHORD_C_MIN_DOWN": {
+      "x": 94,
+      "y": 393,
+      "w": 86,
+      "h": 102
+    },
+    "BTN_CHORD_C_MIN_UP": {
+      "x": 184,
+      "y": 393,
+      "w": 86,
+      "h": 102
+    },
+    "BTN_CHORD_G_7TH_DOWN": {
+      "x": 274,
+      "y": 393,
+      "w": 86,
+      "h": 102
+    },
+    "BTN_CHORD_G_7TH_UP": {
+      "x": 364,
+      "y": 393,
+      "w": 86,
+      "h": 102
+    },
+    "BTN_CHORD_Gb_7TH_DOWN": {
+      "x": 454,
+      "y": 393,
+      "w": 86,
+      "h": 102
+    },
+    "BTN_CHORD_Gb_7TH_UP": {
+      "x": 544,
+      "y": 393,
+      "w": 86,
+      "h": 102
+    },
+    "BTN_CHORD_B_7TH_DOWN": {
+      "x": 634,
+      "y": 393,
+      "w": 85,
+      "h": 102
+    },
+    "BTN_CHORD_B_7TH_UP": {
+      "x": 723,
+      "y": 393,
+      "w": 85,
+      "h": 102
+    },
+    "BTN_CHORD_D_7TH_DOWN": {
+      "x": 812,
+      "y": 393,
+      "w": 85,
+      "h": 102
+    },
+    "BTN_CHORD_D_7TH_UP": {
+      "x": 901,
+      "y": 393,
+      "w": 85,
+      "h": 102
+    },
+    "BTN_CHORD_D_MIN_DOWN": {
+      "x": 990,
+      "y": 393,
+      "w": 85,
+      "h": 102
+    },
+    "BTN_CHORD_D_MIN_UP": {
+      "x": 1079,
+      "y": 393,
+      "w": 85,
+      "h": 102
+    },
+    "BTN_CHORD_G_MIN_DOWN": {
+      "x": 1168,
+      "y": 393,
+      "w": 85,
+      "h": 102
+    },
+    "BTN_CHORD_G_MIN_UP": {
+      "x": 1257,
+      "y": 393,
+      "w": 85,
+      "h": 102
+    },
+    "BTN_CHORD_Gb_MIN_DOWN": {
+      "x": 1346,
+      "y": 393,
+      "w": 85,
+      "h": 102
+    },
+    "BTN_CHORD_Gb_MIN_UP": {
+      "x": 1435,
+      "y": 393,
+      "w": 85,
+      "h": 102
+    },
+    "BTN_CHORD_A_7TH_DOWN": {
+      "x": 1524,
+      "y": 393,
+      "w": 84,
+      "h": 102
+    },
+    "BTN_CHORD_A_7TH_UP": {
+      "x": 1612,
+      "y": 393,
+      "w": 84,
+      "h": 102
+    },
+    "BTN_CHORD_A_MIN_DOWN": {
+      "x": 1700,
+      "y": 393,
+      "w": 84,
+      "h": 102
+    },
+    "BTN_CHORD_A_MIN_UP": {
+      "x": 1788,
+      "y": 393,
+      "w": 84,
+      "h": 102
+    },
+    "BTN_CHORD_B_MIN_DOWN": {
+      "x": 1876,
+      "y": 393,
+      "w": 84,
+      "h": 102
+    },
+    "BTN_CHORD_B_MIN_UP": {
+      "x": 4,
+      "y": 499,
+      "w": 84,
+      "h": 102
+    },
+    "BTN_CHORD_E_7TH_DOWN": {
+      "x": 92,
+      "y": 499,
+      "w": 84,
+      "h": 102
+    },
+    "BTN_CHORD_E_7TH_UP": {
+      "x": 180,
+      "y": 499,
+      "w": 84,
+      "h": 102
+    },
+    "BTN_CHORD_E_MIN_DOWN": {
+      "x": 268,
+      "y": 499,
+      "w": 84,
+      "h": 102
+    },
+    "BTN_CHORD_E_MIN_UP": {
+      "x": 356,
+      "y": 499,
+      "w": 84,
+      "h": 102
+    },
+    "BTN_CHORD_Db_MAJ_DOWN": {
+      "x": 444,
+      "y": 499,
+      "w": 89,
+      "h": 101
+    },
+    "BTN_CHORD_Db_MAJ_UP": {
+      "x": 537,
+      "y": 499,
+      "w": 89,
+      "h": 101
+    },
+    "BTN_CHORD_Ab_MAJ_DOWN": {
+      "x": 630,
+      "y": 499,
+      "w": 88,
+      "h": 101
+    },
+    "BTN_CHORD_Ab_MAJ_UP": {
+      "x": 722,
+      "y": 499,
+      "w": 88,
+      "h": 101
+    },
+    "BTN_CHORD_Eb_MAJ_DOWN": {
+      "x": 814,
+      "y": 499,
+      "w": 88,
+      "h": 101
+    },
+    "BTN_CHORD_Eb_MAJ_UP": {
+      "x": 906,
+      "y": 499,
+      "w": 88,
+      "h": 101
+    },
+    "BTN_CHORD_Bb_MAJ_DOWN": {
+      "x": 998,
+      "y": 499,
+      "w": 87,
+      "h": 101
+    },
+    "BTN_CHORD_Bb_MAJ_UP": {
+      "x": 1089,
+      "y": 499,
+      "w": 87,
+      "h": 101
+    },
+    "BTN_CHORD_C_MAJ_DOWN": {
+      "x": 1180,
+      "y": 499,
+      "w": 86,
+      "h": 101
+    },
+    "BTN_CHORD_C_MAJ_UP": {
+      "x": 1270,
+      "y": 499,
+      "w": 86,
+      "h": 101
+    },
+    "BTN_CHORD_F_MAJ_DOWN": {
+      "x": 1360,
+      "y": 499,
+      "w": 86,
+      "h": 101
+    },
+    "BTN_CHORD_F_MAJ_UP": {
+      "x": 1450,
+      "y": 499,
+      "w": 86,
+      "h": 101
+    },
+    "BTN_CHORD_D_MAJ_DOWN": {
+      "x": 1540,
+      "y": 499,
+      "w": 85,
+      "h": 101
+    },
+    "BTN_CHORD_D_MAJ_UP": {
+      "x": 1629,
+      "y": 499,
+      "w": 85,
+      "h": 101
+    },
+    "BTN_CHORD_G_MAJ_DOWN": {
+      "x": 1718,
+      "y": 499,
+      "w": 85,
+      "h": 101
+    },
+    "BTN_CHORD_G_MAJ_UP": {
+      "x": 1807,
+      "y": 499,
+      "w": 85,
+      "h": 101
+    },
+    "BTN_CHORD_A_MAJ_DOWN": {
+      "x": 1896,
+      "y": 499,
+      "w": 84,
+      "h": 101
+    },
+    "BTN_CHORD_A_MAJ_UP": {
+      "x": 4,
+      "y": 605,
+      "w": 84,
+      "h": 101
+    },
+    "BTN_CHORD_B_MAJ_DOWN": {
+      "x": 92,
+      "y": 605,
+      "w": 84,
+      "h": 101
+    },
+    "BTN_CHORD_B_MAJ_UP": {
+      "x": 180,
+      "y": 605,
+      "w": 84,
+      "h": 101
+    },
+    "BTN_CHORD_E_MAJ_DOWN": {
+      "x": 268,
+      "y": 605,
+      "w": 84,
+      "h": 101
+    },
+    "BTN_CHORD_E_MAJ_UP": {
+      "x": 356,
+      "y": 605,
+      "w": 84,
+      "h": 101
+    },
+    "BTN_CHORD_Gb_MAJ_DOWN": {
+      "x": 444,
+      "y": 605,
+      "w": 84,
+      "h": 101
+    },
+    "BTN_CHORD_Gb_MAJ_UP": {
+      "x": 532,
+      "y": 605,
+      "w": 84,
+      "h": 101
+    },
+    "LED_MEMORY_ON": {
+      "x": 620,
+      "y": 605,
+      "w": 77,
+      "h": 77
+    },
+    "LED_POWER_ON": {
+      "x": 701,
+      "y": 605,
+      "w": 77,
+      "h": 77
+    }
+  }
+}

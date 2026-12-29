@@ -1,0 +1,27 @@
+# Muestras de audio locales de terceros (no subir a repositorios públicos)
+training/samples/**
+!training/samples/README.md
+
+# Referencias visuales y logos de terceros (no subir a repositorios públicos)
+docs/references/
+
+# Tooling local de agentes y notas temporales
+.opencode/
+opencode.json
+walkthrough.md
+
+# Salidas locales de prototipos, Blender y caches
+training/prototype_out/
+blender/out/
+*.blend1
+*_backup.blend
+*.asd
+assets/sfx/freesound_*.mp3
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Grabaciones locales y temporales (los WAV de foley sí se versionan)
+*.wav
+!assets/sfx/*.wav
