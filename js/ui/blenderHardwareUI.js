@@ -1,23 +1,8 @@
 /*!
  * OM-84 Studio — Controlador de Hardware 3D Fotorrealista (T14.4)
  *
- * Renderiza y opera los assets generados por Blender 5.3.1 (assets/ui/):
- *   - Placa base 2400x1320 (om84-ivory-base.webp / om84-grey-base.webp)
- *   - Atlas de 106 sprites (om84-ivory-sprites.webp / om84-grey-sprites.webp)
- *   - 36 teclas diagonales con combinaciones simultáneas OM-84 (C+Cm=Cdim, C+Cm+C7=Caug)
- *   - 12 botones izquierdos (colorways BR/RB, banco+5 ritmos duales, autobass,
- *     Chord Memory dual off/on + delete con pulsación larga 650 ms / Shift+clic -> clearAll)
- *   - 6 perillas físicas (4 simples + 2 dobles concéntricas = 8 sliders accesibles)
- *   - 2 LEDs rubí (LED_POWER, LED_MEMORY con pulso en grabación)
- *   - 12 zonas SonicStrings (banda 0 abajo -> banda 11 arriba, glissando multi-touch,
- *     sin foley mecánico) + pad metálico STRUM_MUTE
- *
  * VST3-Ready: CERO manipulación de Web Audio / AudioNode.
  * Solo lee/escribe en ParameterStore y emite callbacks de alto nivel.
- *
- * Patrón UMD ligero:
- *   - Navegador: window.OmniBlenderUI = BlenderHardwareUI
- *   - Node.js:   module.exports = BlenderHardwareUI
  */
 (function (root, factory) {
   'use strict';
@@ -87,8 +72,6 @@
     'soloVolume', 'chordVolume', 'tempo', 'rhythmVolume',
   ]);
 
-  // === Utilidades =============================================================
-
   function clamp(value, min, max) {
     if (value < min) return min;
     if (value > max) return max;
@@ -108,7 +91,6 @@
       return rounded + ' s';
     }
     if (paramId === 'voiceBlend') {
-      // synthEngine: voiceBlend = 0 -> 100% Voice 1 (cos(0)), voiceBlend = 1 -> 100% Voice 2 (sin(pi/2)).
       var v2 = Math.round(value * 100);
       var v1 = 100 - v2;
       return 'V1 ' + v1 + '% / V2 ' + v2 + '%';
@@ -162,18 +144,10 @@
 
   function resolveLayout(layout) {
     if (layout && layout.chordButtons && layout.spriteRects) return layout;
-    if (typeof globalThis !== 'undefined' && globalThis.OmniBlenderLayout) {
-      return globalThis.OmniBlenderLayout;
-    }
-    if (typeof window !== 'undefined' && window.OmniBlenderLayout) {
-      return window.OmniBlenderLayout;
-    }
+    if (typeof globalThis !== 'undefined' && globalThis.OmniBlenderLayout) return globalThis.OmniBlenderLayout;
+    if (typeof window !== 'undefined' && window.OmniBlenderLayout) return window.OmniBlenderLayout;
     if (typeof require === 'function') {
-      try {
-        return require('../../assets/ui/om84Layout.js');
-      } catch (err) {
-        return null;
-      }
+      try { return require('../../assets/ui/om84Layout.js'); } catch (err) { return null; }
     }
     return null;
   }
@@ -183,11 +157,7 @@
     if (typeof globalThis !== 'undefined' && globalThis.OmniTheory) return globalThis.OmniTheory;
     if (typeof window !== 'undefined' && window.OmniTheory) return window.OmniTheory;
     if (typeof require === 'function') {
-      try {
-        return require('../music/theory.js');
-      } catch (err) {
-        return null;
-      }
+      try { return require('../music/theory.js'); } catch (err) { return null; }
     }
     return null;
   }
@@ -198,11 +168,6 @@
     return el;
   }
 
-  // === Constructor ============================================================
-
-  /**
-   * @param {Object} options { stage, store, layout, theory, chordMemory, callbacks }
-   */
   function BlenderHardwareUI(options) {
     if (!(this instanceof BlenderHardwareUI)) return new BlenderHardwareUI(options);
     options = options || {};
@@ -220,9 +185,7 @@
     if (!this.layout) throw new Error('OmniBlenderUI: OmniBlenderLayout no disponible');
     this.theory = resolveTheory(options.theory);
     this.chordMemory = options.chordMemory || null;
-    this.callbacks = options.callbacks && typeof options.callbacks === 'object'
-      ? options.callbacks
-      : {};
+    this.callbacks = options.callbacks && typeof options.callbacks === 'object' ? options.callbacks : {};
 
     this._destroyed = false;
     this._cleanups = [];
@@ -260,6 +223,15 @@
     this._controlsRoot = this.stage.querySelector('#om84-hw-controls') || this._viewport;
     this._tooltipEl = this.stage.querySelector('#om84-hw-tooltip');
 
+    if (this._viewport && typeof this._viewport.addEventListener === 'function') {
+      var onCtx = function (event) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      };
+      this._viewport.addEventListener('contextmenu', onCtx);
+      var vp = this._viewport;
+      this._cleanups.push(function () { vp.removeEventListener('contextmenu', onCtx); });
+    }
+
     this._buildAll();
     this._bindStore();
     this._bindChordMemory();
@@ -296,9 +268,6 @@
     if (!rect) return;
     el.setAttribute('data-sprite', spriteKey);
 
-    // Fase 15: om84-*-base.webp usa la placa continua de 96 samples (UP + blue-red).
-    // Dejar transparentes los botones en reposo evita parches rectangulares; solo se pinta
-    // el sprite difuminado al presionar (_DOWN) o cuando el colorway cambia a red-blue (_RB_).
     var isDefaultUp = (spriteKey.slice(-3) === '_UP' && spriteKey.indexOf('_RB_') === -1);
     if (isDefaultUp && el.classList && el.classList.contains('hw-btn')) {
       el.style.backgroundImage = '';
@@ -328,14 +297,10 @@
 
   function applyCapBoxRelative(capEl, outerBox, capBox) {
     if (!capEl || !capEl.style || !outerBox || !capBox || !outerBox.w || !outerBox.h) return;
-    var rx = ((capBox.x - outerBox.x) / outerBox.w) * 100;
-    var ry = ((capBox.y - outerBox.y) / outerBox.h) * 100;
-    var rw = (capBox.w / outerBox.w) * 100;
-    var rh = (capBox.h / outerBox.h) * 100;
-    capEl.style.left = rx.toFixed(2) + '%';
-    capEl.style.top = ry.toFixed(2) + '%';
-    capEl.style.width = rw.toFixed(2) + '%';
-    capEl.style.height = rh.toFixed(2) + '%';
+    capEl.style.left = (((capBox.x - outerBox.x) / outerBox.w) * 100).toFixed(2) + '%';
+    capEl.style.top = (((capBox.y - outerBox.y) / outerBox.h) * 100).toFixed(2) + '%';
+    capEl.style.width = ((capBox.w / outerBox.w) * 100).toFixed(2) + '%';
+    capEl.style.height = ((capBox.h / outerBox.h) * 100).toFixed(2) + '%';
   }
 
   function applyQuadClip(el, box, quad) {
@@ -471,6 +436,18 @@
     return this._rootRows[root];
   };
 
+  BlenderHardwareUI.prototype._pressedRowsForRoot = function (root) {
+    var rows = [];
+    for (var i = 0; i < this._chordBtns.length; i++) {
+      var b = this._chordBtns[i];
+      if (b.__hwPressed && b.__hwDef && b.__hwDef.root === root) {
+        var rowKey = b.__hwDef.rowKey;
+        if (rowKey && rows.indexOf(rowKey) === -1) rows.push(rowKey);
+      }
+    }
+    return rows;
+  };
+
   BlenderHardwareUI.prototype._shouldLatchChord = function () {
     if (this.store.get('memory') === true) return true;
     return this.store.get('autoBass') !== false && this.store.get('rhythmPlaying') === true;
@@ -503,8 +480,6 @@
       pointerId: btn.__hwPointerId,
     });
 
-    // Con POWER OFF: la tecla se hunde físicamente y suena el foley mecánico,
-    // pero no enclava acordes fantasma ni dispara notas/Chord Memory.
     if (!powered) {
       btn.setAttribute('aria-pressed', 'true');
       this._applySprite(btn, def.name + '_DOWN');
@@ -522,7 +497,12 @@
       if (!sameRootActive && (!isShiftClick || !sameRootActive)) {
         var existingKeys = Object.keys(this._rootRows);
         for (var rk = 0; rk < existingKeys.length; rk++) {
-          if (existingKeys[rk] !== root) delete this._rootRows[existingKeys[rk]];
+          var otherRoot = existingKeys[rk];
+          if (otherRoot === root) continue;
+          // No descartar filas de otra raíz que siga físicamente pulsada (multi-touch).
+          if (isMemory || this._pressedRowsForRoot(otherRoot).length === 0) {
+            delete this._rootRows[otherRoot];
+          }
         }
         if (this._shiftLatchedRoot && this._shiftLatchedRoot !== root) {
           releasedShiftRoot = this._shiftLatchedRoot;
@@ -552,6 +532,10 @@
         }
       } else {
         rows = this._rootRowList(root);
+        var heldSameRoot = this._pressedRowsForRoot(root);
+        for (var hr = 0; hr < heldSameRoot.length; hr++) {
+          if (rows.indexOf(heldSameRoot[hr]) === -1) rows.push(heldSameRoot[hr]);
+        }
         if (rows.indexOf(rowDef.key) === -1) rows.push(rowDef.key);
         btn.__hwShiftLatched = false;
       }
@@ -561,8 +545,6 @@
       this._activeNote = null;
       this._paintChordButtons(root, rows);
 
-      // En el OM-84 3D real, durante REC el usuario selecciona el acorde (lo escucha)
-      // y pulsa el botón ovalado `enter` para grabarlo sin duplicaciones accidentales.
       this._invoke('onChordPress', root, quality, {
         source: 'matrix',
         row: rowDef.key,
@@ -660,11 +642,9 @@
         }
       }
 
-      var rows = this._rootRows[root] || [];
-      var pos = rows.indexOf(rowDef.key);
-      if (pos !== -1) rows.splice(pos, 1);
-
+      var rows = this._pressedRowsForRoot(root);
       if (rows.length > 0) {
+        this._rootRows[root] = rows;
         var nextQuality = this._computeChordQuality(rows, rowDef.quality);
         this._activeChord = { root: root, quality: nextQuality };
         this._paintChordButtons(root, rows);
@@ -807,8 +787,6 @@
     };
 
     var onPointerCancelLeave = function (event) {
-      // Si se cancela o se abandona el botón tras disparar la pulsación larga,
-      // el siguiente clic no debe quedar consumido por _delLongFired.
       if (name === 'BTN_MEM_DEL' &&
           event && (event.type === 'pointercancel' || event.type === 'pointerleave')) {
         self._delLongFired = false;
@@ -881,7 +859,7 @@
     });
   };
 
-  // === 6 Perillas (4 simples + 2 dobles concéntricas = 8 sliders) =============
+  // === 6 Perillas =============================================================
 
   BlenderHardwareUI.prototype._positionKnobPlane = function (plane, circle, fallbackTiltY, fallbackOffsetY) {
     if (!plane || !plane.style) return;
@@ -938,7 +916,6 @@
           applyBoxPercent(singleFsEl, singleFsMeta.box);
           host.appendChild(singleFsEl);
         }
-        // Anclar directamente al círculo 3D exacto de la cara superior (sin parche rectangular)
         var singlePlane = makeEl('div', 'hw-knob-plane is-single-plane');
         this._positionKnobPlane(singlePlane, def.topCircle, tiltY, def.topCenterOffsetY);
         this._knobPlanes.push(singlePlane);
@@ -960,8 +937,6 @@
           applyBoxPercent(innerFsEl, innerFsMeta.box);
           host.appendChild(innerFsEl);
         }
-        // En perillas dobles, cada nivel físico tiene su propio centro 3D en perspectiva:
-        // anillo exterior a +3.2 mm (outerCircle) y tapa interior a +4.8 mm (innerCircle).
         var outerPlane = makeEl('div', 'hw-knob-plane is-outer-plane');
         this._positionKnobPlane(outerPlane, def.outerCircle, tiltY, def.topCenterOffsetY);
         this._knobPlanes.push(outerPlane);
@@ -975,15 +950,12 @@
         innerPlane.appendChild(inner);
 
         if (!def.innerCircle) {
-          var ratioPct = ((def.innerRatio || 0.6591) * 100).toFixed(2) + '%';
-          innerPlane.style.width = ratioPct;
+          innerPlane.style.width = ((def.innerRatio || 0.6591) * 100).toFixed(2) + '%';
         }
-
         host.appendChild(outerPlane);
         host.appendChild(innerPlane);
       }
 
-      // Los planos de las perillas usan coordenadas absolutas del viewport (0..100%)
       host.style.left = '0%';
       host.style.top = '0%';
       host.style.width = '100%';
@@ -1048,7 +1020,6 @@
         try { el.setPointerCapture(pointerId); } catch (err) { /* noop */ }
       }
       el.classList.add('is-dragging');
-      // No forzar el.focus() en pointerdown: evita el marco amarillo de foco al arrastrar con mouse.
       self._showTooltip(rec);
     };
 
@@ -1208,21 +1179,18 @@
     }
   };
 
-  // === 12 Zonas SonicStrings (trapecio exacto en perspectiva) + MUTE ==========
+  // === 12 Zonas SonicStrings + MUTE ===========================================
 
   BlenderHardwareUI.prototype._buildStrumplate = function () {
     var sp = this.layout.strumplate;
     if (!sp) return;
     var self = this;
 
-    // Capa invisible de captura de puntero/glissando sobre toda la franja de barras
     var strip = makeEl('div', 'hw-strum-strip');
     strip.setAttribute('role', 'group');
     strip.setAttribute('aria-label', 'SonicStrings: 12 contactos capacitivos');
     applyBoxPercent(strip, sp.strip);
-    if (sp.stripQuad) {
-      applyQuadClip(strip, sp.strip, sp.stripQuad);
-    }
+    if (sp.stripQuad) applyQuadClip(strip, sp.strip, sp.stripQuad);
     this._strumStripEl = strip;
     this._strumZones = [];
 
@@ -1234,7 +1202,6 @@
       band.setAttribute('data-band-index', String(z.index));
       band.setAttribute('data-hw-name', z.name);
 
-      // Posicionar cada zona con su propia caja proyectada en 3D y recorte trapezoidal exacto!
       if (z.box && z.quad) {
         applyBoxPercent(band, z.box);
         applyQuadClip(band, z.box, z.quad);
@@ -1250,9 +1217,7 @@
       var onClick = (function (idx) {
         return function (event) {
           if (self._destroyed) return;
-          if (event && event.detail === 0) {
-            self.triggerStrumBand(idx, { source: 'keyboard' });
-          }
+          if (event && event.detail === 0) self.triggerStrumBand(idx, { source: 'keyboard' });
         };
       })(z.index);
       band.addEventListener('click', onClick);
@@ -1260,7 +1225,6 @@
         return function () { target.removeEventListener('click', handler); };
       })(band, onClick));
 
-      // Añadir cada banda directamente al viewport para coordenadas exactas 1:1 en perspectiva
       this._controlsRoot.appendChild(band);
       this._strumZones.push(band);
     }
@@ -1271,7 +1235,7 @@
       event.preventDefault();
       if (!self._strumPointers || self._strumPointers.has(event.pointerId)) return;
       self._strumRect = strip.getBoundingClientRect();
-      var idx = self._bandIndexFromY(event.clientY);
+      var idx = self._bandIndexFromY(event.clientY, false);
       if (idx < 0) return;
       if (typeof strip.setPointerCapture === 'function' && event.pointerId !== undefined) {
         try { strip.setPointerCapture(event.pointerId); } catch (err) { /* noop */ }
@@ -1284,7 +1248,7 @@
     var onMove = function (event) {
       if (self._destroyed || !self._strumPointers || !self._strumPointers.has(event.pointerId)) return;
       event.preventDefault();
-      var idx = self._bandIndexFromY(event.clientY);
+      var idx = self._bandIndexFromY(event.clientY, true);
       if (idx < 0 || idx === self._strumPointers.get(event.pointerId)) return;
       self._strumPointers.set(event.pointerId, idx);
       self.triggerStrumBand(idx, { source: 'pointer', pointerId: event.pointerId });
@@ -1310,7 +1274,7 @@
     };
 
     var updateStrumHover = function (clientY) {
-      var hoverIdx = self._bandIndexFromY(clientY);
+      var hoverIdx = self._bandIndexFromY(clientY, false);
       for (var hz = 0; hz < self._strumZones.length; hz++) {
         var hoverZone = self._strumZones[hz];
         var hoverZoneIdx = Number(hoverZone.getAttribute('data-band-index'));
@@ -1330,9 +1294,7 @@
       updateStrumHover(event && event.clientY);
     };
 
-    var onHoverLeave = function () {
-      clearStrumHover();
-    };
+    var onHoverLeave = function () { clearStrumHover(); };
 
     strip.addEventListener('pointerdown', onDown);
     strip.addEventListener('pointermove', onMove);
@@ -1361,9 +1323,7 @@
       mute.setAttribute('data-hw-name', sp.mute.name || 'STRUM_MUTE');
       mute.setAttribute('aria-label', 'MUTE: silenciar arpa SonicStrings');
       applyBoxPercent(mute, sp.mute);
-      if (sp.muteQuad) {
-        applyQuadClip(mute, sp.mute, sp.muteQuad);
-      }
+      if (sp.muteQuad) applyQuadClip(mute, sp.mute, sp.muteQuad);
       var onMute = function (event) {
         if (self._destroyed) return;
         if (event && typeof event.preventDefault === 'function') event.preventDefault();
@@ -1377,7 +1337,7 @@
     }
   };
 
-  BlenderHardwareUI.prototype._bandIndexFromY = function (clientY) {
+  BlenderHardwareUI.prototype._bandIndexFromY = function (clientY, clampOutside) {
     if (!isFiniteNumber(clientY)) return -1;
     var rect = null;
     if (this._viewport && typeof this._viewport.getBoundingClientRect === 'function') {
@@ -1385,14 +1345,24 @@
     } else if (this._strumStripEl && typeof this._strumStripEl.getBoundingClientRect === 'function') {
       rect = this._strumStripEl.getBoundingClientRect();
     }
-    if (!rect || rect.height <= 0 || clientY < rect.top || clientY > rect.bottom) return -1;
+    if (!rect || rect.height <= 0) return -1;
+    if (!clampOutside && (clientY < rect.top || clientY > rect.bottom)) return -1;
     var sp = this.layout && this.layout.strumplate;
     var zones = sp && Array.isArray(sp.zones) ? sp.zones : [];
+    if (zones.length === 0) return -1;
     var yPct = ((clientY - rect.top) / rect.height) * 100;
+    var minZone = zones[0];
+    var maxZone = zones[0];
     for (var i = 0; i < zones.length; i++) {
       var zone = zones[i];
       if (!zone || !zone.box) continue;
+      if (zone.box.y < minZone.box.y) minZone = zone;
+      if (zone.box.y + zone.box.h > maxZone.box.y + maxZone.box.h) maxZone = zone;
       if (yPct >= zone.box.y && yPct <= zone.box.y + zone.box.h) return zone.index;
+    }
+    if (clampOutside) {
+      if (yPct < minZone.box.y) return minZone.index;
+      if (yPct > maxZone.box.y + maxZone.box.h) return maxZone.index;
     }
     return -1;
   };
@@ -1536,8 +1506,6 @@
       var clamped = clamp(val, r.min, r.max);
       var norm = r.range > 0 ? clamp((clamped - r.min) / r.range, 0, 1) : 0;
       var angle = r.minDeg + norm * (r.maxDeg - r.minDeg);
-      // Fase 15: rotar el anillo completo .hw-knob-ring sobre su centro exacto (50%, 50%),
-      // nunca .hw-knob-needle suelto.
       r.el.style.setProperty('--knob-deg', angle.toFixed(2) + 'deg');
       if (r.filmstripEl) this._applyFilmstripFrame(r, norm);
       r.el.setAttribute('aria-valuenow', String(clamped));
@@ -1579,7 +1547,6 @@
     var actAsChords = this._matrixActsAsChords();
     var show = this.store.get('showQwerty') !== false;
     if (actAsChords) {
-      // Mostrar hints QWERTY de acordes solo en modo CHORDS (en KEYBOARD/HARP QWERTY toca el piano inferior).
       var showChordHints = show && mode === 'chords';
       for (var i = 0; i < this._chordBtns.length; i++) {
         var btn = this._chordBtns[i];
@@ -1632,8 +1599,6 @@
     this._syncLeftButtons();
     this._syncLeds();
   };
-
-  // === API de sincronización externa (OmniUI / app.js / QWERTY / MIDI) ========
 
   BlenderHardwareUI.prototype.setActiveChord = function (root, quality) {
     if (!root) return;

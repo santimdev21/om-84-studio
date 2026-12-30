@@ -193,10 +193,6 @@
 
   // === KnobControl ============================================================
 
-  /**
-   * @param {HTMLElement} element Elemento `.omni-knob[data-param]`.
-   * @param {Object|ParameterStore} [options] Opciones ({ store, format, root }) o store directo.
-   */
   function KnobControl(element, options) {
     if (!(this instanceof KnobControl)) return new KnobControl(element, options);
 
@@ -258,7 +254,6 @@
       focusable: 'false',
     });
 
-    // Gradientes con stops estilizados por CSS (cambian con el tema activo).
     var defs = svgEl('defs');
 
     var skirtGrad = svgEl('linearGradient', {
@@ -281,14 +276,12 @@
 
     svg.appendChild(defs);
 
-    // Sombra base FIJA (nunca rota con la perilla: luz cenital constante).
     var shadow = svgEl('ellipse', {
       'class': 'knob-shadow',
       cx: CENTER, cy: CENTER + 4, rx: SKIRT_RADIUS + 4, ry: SKIRT_RADIUS + 2,
     });
     svg.appendChild(shadow);
 
-    // Arco de fondo (-135° a +135°).
     var arcPath = describeArc(CENTER, CENTER, ARC_RADIUS, ARC_MIN_DEG, ARC_MAX_DEG);
     var arcBg = svgEl('path', {
       'class': 'knob-arc-bg',
@@ -297,7 +290,6 @@
     });
     svg.appendChild(arcBg);
 
-    // Arco LED progresivo: pathLength 270 hace que 1 unidad = 1 grado.
     var arcLed = svgEl('path', {
       'class': 'knob-arc-led',
       d: arcPath,
@@ -308,7 +300,6 @@
     svg.appendChild(arcLed);
     this.arcLed = arcLed;
 
-    // Base / faldón cilíndrico fijo.
     var skirt = svgEl('circle', {
       'class': 'knob-skirt knob-skirt-edge',
       cx: CENTER, cy: CENTER, r: SKIRT_RADIUS,
@@ -324,7 +315,6 @@
     });
     svg.appendChild(skirtGroove);
 
-    // Capuchón rotatorio con línea indicadora.
     var capGroup = svgEl('g', {
       'class': 'knob-cap-group',
       transform: 'rotate(' + ARC_MIN_DEG + ' ' + CENTER + ' ' + CENTER + ')',
@@ -344,17 +334,17 @@
     });
     capGroup.appendChild(capRing);
 
+    // Línea indicadora más larga y nítida para lectura rápida del ángulo.
     var indicator = svgEl('line', {
       'class': 'knob-indicator',
-      x1: CENTER, y1: CENTER - 6,
-      x2: CENTER, y2: CENTER - 22,
+      x1: CENTER, y1: CENTER - 4,
+      x2: CENTER, y2: CENTER - 24,
     });
     capGroup.appendChild(indicator);
 
     svg.appendChild(capGroup);
     this.capGroup = capGroup;
 
-    // Limpia cualquier contenido previo (re-render seguro).
     while (el.firstChild) el.removeChild(el.firstChild);
     el.appendChild(svg);
     this.svg = svg;
@@ -366,7 +356,6 @@
     el.setAttribute('aria-valuemax', String(this.max));
     el.classList.add('is-knob-ready');
 
-    // Readout visible hermano (si existe).
     this.readoutEl = null;
     var parent = el.parentElement;
     if (parent && typeof parent.querySelector === 'function') {
@@ -395,7 +384,7 @@
         try {
           el.setPointerCapture(event.pointerId);
         } catch (err) {
-          // Captura no disponible (p. ej. DOM sintético): el arrastre sigue funcionando.
+          // Captura no disponible: el arrastre sigue funcionando.
         }
       }
       el.classList.add('is-dragging');
@@ -496,7 +485,6 @@
     el.addEventListener('wheel', this._onWheel, { passive: false });
     el.addEventListener('dblclick', this._onDoubleClick);
     el.addEventListener('keydown', this._onKeyDown);
-    // Evita selección de texto durante el arrastre táctil.
     el.addEventListener('dragstart', this._onDragStart);
   };
 
@@ -612,12 +600,6 @@
     return Array.prototype.slice.call(scope.querySelectorAll('.omni-knob[data-param]'));
   }
 
-  /**
-   * Inicializa (o re-vincula al store indicado) todas las perillas `.omni-knob[data-param]`.
-   * @param {ParameterStore} [store] Store a usar; si se omite se resuelve/crea el global.
-   * @param {HTMLElement|Document} [rootEl] Ámbito de búsqueda (por defecto document).
-   * @returns {KnobControl[]}
-   */
   KnobControl.initAll = function (store, rootEl) {
     var resolved = resolveStore(store);
     if (!resolved) return [];
@@ -677,11 +659,8 @@
   KnobControl.DRAG_RANGE_PX = DRAG_RANGE_PX;
   KnobControl.FINE_FACTOR = FINE_FACTOR;
 
-  // Auto-inicialización en navegador (defer: el DOM ya está parseado).
   if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     var autoInit = function () {
-      // T17.11: con OmniApp/OmniUI en la página, ellos inicializan las perillas
-      // (OmniUI llama initAll) para evitar una doble inicialización al arrancar.
       if (window.__omniApp || window.__omniUI || typeof window.OmniApp === 'function') return;
       if (autoInitScheduled) return;
       var elements = findKnobElements();

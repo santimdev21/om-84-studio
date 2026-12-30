@@ -5,6 +5,7 @@
  *   - 29 teclas tipo piano (C3..E5 desplazadas en vivo por octaveShift -1/0/+1)
  *   - 17 teclas blancas + 12 teclas negras alineadas 1:1 con CHROMATIC_PIANO_CODE_MAP
  *   - Interacción con glissando multi-touch por pointerId sin forzar .focus() en clics
+ *   - Conteo seguro de voces retenidas por puntero/teclado para evitar noteOff prematuros
  *   - Resaltado discreto de la escala activa (soloRoot + soloScale) y hints QWERTY
  *   - Espejo visual en tiempo real vía setActiveNote(midi) / clearActiveNote(midi)
  *
@@ -125,6 +126,26 @@
     }
   };
 
+  MelodicKeyboardUI.prototype._isMidiStillHeld = function (midi, excludePointerId, excludeBtn) {
+    var target = Math.round(midi);
+    if (this._pointerNotes) {
+      var foundPointer = false;
+      this._pointerNotes.forEach(function (heldMidi, pid) {
+        if (pid !== excludePointerId && Math.round(heldMidi) === target) {
+          foundPointer = true;
+        }
+      });
+      if (foundPointer) return true;
+    }
+    for (var i = 0; i < this._keyEls.length; i++) {
+      var btn = this._keyEls[i];
+      if (btn !== excludeBtn && btn.__mkKeyHeld && Math.round(btn.__mkKeyHeldMidi) === target) {
+        return true;
+      }
+    }
+    return false;
+  };
+
   MelodicKeyboardUI.prototype._buildKeys = function () {
     while (this.container.firstChild) {
       this.container.removeChild(this.container.firstChild);
@@ -196,7 +217,7 @@
       btn.__mkKeyHeld = false;
       var midi = isFiniteNumber(btn.__mkKeyHeldMidi) ? btn.__mkKeyHeldMidi : btn.__mkMidi;
       btn.__mkKeyHeldMidi = null;
-      self._releaseKey(midi, null);
+      self._releaseKey(midi, null, btn);
     };
     var onKeyDown = function (event) {
       if (self._destroyed || !isActivationKey(event)) return;
@@ -251,8 +272,9 @@
     });
   };
 
-  MelodicKeyboardUI.prototype._releaseKey = function (midi, pointerId) {
+  MelodicKeyboardUI.prototype._releaseKey = function (midi, pointerId, excludeBtn) {
     if (!isFiniteNumber(midi) || this._destroyed) return;
+    if (this._isMidiStillHeld(midi, pointerId, excludeBtn)) return;
     var mode = this.store.get('playMode') || 'solo';
     this.clearActiveNote(midi);
     this._invoke('onSoloNoteOff', midi, {
@@ -295,7 +317,7 @@
       var nextMidi = keyEl.__mkMidi;
       if (nextMidi === prevMidi) return;
       self._pointerNotes.set(event.pointerId, nextMidi);
-      self._releaseKey(prevMidi, event.pointerId);
+      self._releaseKey(prevMidi, event.pointerId, null);
       self._pressKey(keyEl, event.pointerId);
     };
 
@@ -306,7 +328,11 @@
       if (typeof el.releasePointerCapture === 'function' && event.pointerId !== undefined) {
         try { el.releasePointerCapture(event.pointerId); } catch (err) { /* noop */ }
       }
-      self._releaseKey(midi, event.pointerId);
+      self._releaseKey(midi, event.pointerId, null);
+    };
+
+    var onContextMenu = function (event) {
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
     };
 
     el.addEventListener('pointerdown', onDown);
@@ -314,6 +340,7 @@
     el.addEventListener('pointerup', onEnd);
     el.addEventListener('pointercancel', onEnd);
     el.addEventListener('lostpointercapture', onEnd);
+    el.addEventListener('contextmenu', onContextMenu);
 
     this._cleanups.push(function () {
       el.removeEventListener('pointerdown', onDown);
@@ -321,6 +348,7 @@
       el.removeEventListener('pointerup', onEnd);
       el.removeEventListener('pointercancel', onEnd);
       el.removeEventListener('lostpointercapture', onEnd);
+      el.removeEventListener('contextmenu', onContextMenu);
     });
   };
 

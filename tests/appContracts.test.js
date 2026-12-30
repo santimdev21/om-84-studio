@@ -1254,6 +1254,212 @@ test('T17.11: OmniUI aplica fxRackOpen, omite autoInit con OmniApp y detecta fil
   }
 });
 
+// === T20.3 / T20.4 — Integración visual Stitch (móvil + deck) ===============
+
+test('T20.3: ritmos duales Bank A/B, barras .knob-fill, deck móvil y cero CDN', () => {
+  const fs = require('fs');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8');
+  const OmniUI = require(path.join(ROOT, 'js', 'ui', 'omnichordUI.js'));
+
+  // Cero URLs https:// ni CDN en HTML y CSS.
+  assert.strictEqual(/https:\/\//i.test(html), false, 'index.html sin https://');
+  assert.strictEqual(/cdn\.|fonts\.googleapis|tailwindcss/i.test(html), false, 'index.html sin CDN');
+  assert.strictEqual(/https:\/\//i.test(css), false, 'styles.css sin https://');
+  assert.strictEqual(/cdn\.|fonts\.googleapis|tailwindcss/i.test(css), false, 'styles.css sin CDN');
+
+  // 5 pares reales Bank A / Bank B en el HTML.
+  const pairs = [
+    ['rock1', 'ROCK 1', 'march', 'MARCH'],
+    ['rock2', 'ROCK 2', 'tango', 'TANGO'],
+    ['disco', 'DISCO', 'blues', 'BLUES'],
+    ['latin', 'LATIN', 'swing', 'SWING'],
+    ['country', 'COUNTRY', 'waltz', 'WALTZ'],
+  ];
+  for (const [a, labelA, b, labelB] of pairs) {
+    const pattern = new RegExp(
+      'data-bank-a="' + a + '"[^>]*data-label-a="' + labelA +
+      '"[^>]*data-bank-b="' + b + '"[^>]*data-label-b="' + labelB + '"'
+    );
+    assert.ok(pattern.test(html), 'par dual ' + a + '/' + b + ' presente en index.html');
+  }
+
+  // Badge neuronal visible y deck móvil con 4 pestañas + toggle CTRL/FX.
+  assert.ok(/id="hud-neural-badge"/.test(html), 'badge GRU en el HUD');
+  for (const tab of ['live', 'mixer', 'memory', 'fx']) {
+    assert.ok(html.includes('data-mobile-tab="' + tab + '"'), 'pestaña ' + tab);
+    assert.ok(html.includes('data-mobile-pane="' + tab + '"'), 'panel ' + tab);
+  }
+  assert.ok(html.includes('data-mobile-toggle="ctrl"'), 'toggle CTRL');
+  assert.ok(html.includes('data-mobile-toggle="fx"'), 'toggle FX');
+  assert.ok(html.includes('id="mobile-quick-bar"'), 'barra rápida móvil');
+
+  function makeEl(attrs, text) {
+    const el = {
+      attrs: Object.assign({}, attrs),
+      textContent: text || '',
+      _classSet: new Set(),
+      getAttribute(name) {
+        return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null;
+      },
+      setAttribute(name, value) { this.attrs[name] = String(value); },
+    };
+    el.classList = {
+      toggle(name, force) {
+        const add = force === undefined ? !el._classSet.has(name) : !!force;
+        if (add) el._classSet.add(name); else el._classSet.delete(name);
+        return add;
+      },
+      contains(name) { return el._classSet.has(name); },
+    };
+    return el;
+  }
+
+  // _syncRhythmBank: Bank B actualiza data-value, etiqueta, aria-pressed y título.
+  const store = {
+    _v: { rhythmBank: true, rhythmStyle: 'march' },
+    get(id) { return this._v[id]; },
+  };
+  const bankBtn = makeEl({ 'data-param': 'rhythmBank' }, 'BANK A');
+  const dual = makeEl({
+    'data-bank-a': 'rock1', 'data-label-a': 'ROCK 1',
+    'data-bank-b': 'march', 'data-label-b': 'MARCH',
+    'data-value': 'rock1',
+  }, 'ROCK 1');
+  const bankLabel = makeEl({ 'data-rhythm-bank-label': '' }, 'RHYTHM · BANK A');
+  const fakeUi = {
+    store,
+    root: {
+      querySelectorAll(sel) {
+        if (sel === '[data-param="rhythmBank"]') return [bankBtn];
+        if (sel === '[data-bank-a][data-bank-b]') return [dual];
+        if (sel === '[data-rhythm-bank-label]') return [bankLabel];
+        return [];
+      },
+    },
+  };
+  OmniUI.prototype._syncRhythmBank.call(fakeUi);
+  assert.strictEqual(dual.getAttribute('data-value'), 'march');
+  assert.strictEqual(dual.textContent, 'MARCH');
+  assert.strictEqual(dual.getAttribute('aria-pressed'), 'true');
+  assert.strictEqual(dual.classList.contains('is-active'), true);
+  assert.strictEqual(bankBtn.textContent, 'BANK B');
+  assert.strictEqual(bankLabel.textContent, 'RHYTHM · BANK B');
+
+  store._v.rhythmBank = false;
+  store._v.rhythmStyle = 'rock1';
+  OmniUI.prototype._syncRhythmBank.call(fakeUi);
+  assert.strictEqual(dual.getAttribute('data-value'), 'rock1');
+  assert.strictEqual(dual.textContent, 'ROCK 1');
+  assert.strictEqual(bankBtn.textContent, 'BANK A');
+
+  // _updateKnobFill: ancho proporcional 0..100%.
+  const fill = { style: { width: '' } };
+  const fillUi = {
+    store: { get() { return 0.8; } },
+    root: {
+      querySelectorAll(sel) {
+        return sel === '[data-knob-fill="masterVolume"]' ? [fill] : [];
+      },
+    },
+  };
+  OmniUI.prototype._updateKnobFill.call(fillUi, 'masterVolume', 0.8);
+  assert.strictEqual(fill.style.width, '80%');
+  OmniUI.prototype._updateKnobFill.call(fillUi, 'masterVolume', 0.375);
+  assert.strictEqual(fill.style.width, '37.5%');
+  OmniUI.prototype._updateKnobFill.call(fillUi, 'masterVolume', 1.5);
+  assert.strictEqual(fill.style.width, '100%');
+
+  // _bindMobileDeck enlaza pestañas/toggles y registra limpieza en destroy().
+  function makeClickable(attrs) {
+    const el = makeEl(attrs);
+    el._listeners = {};
+    el.addEventListener = function (type, fn) {
+      (this._listeners[type] = this._listeners[type] || []).push(fn);
+    };
+    el.removeEventListener = function (type, fn) {
+      const arr = this._listeners[type] || [];
+      const idx = arr.indexOf(fn);
+      if (idx !== -1) arr.splice(idx, 1);
+    };
+    return el;
+  }
+  const tabEl = makeClickable({ 'data-mobile-tab': 'fx' });
+  const toggleEl = makeClickable({ 'data-mobile-toggle': 'fx' });
+  const cleanups = [];
+  const mobileUi = {
+    _destroyed: false,
+    _cleanups: cleanups,
+    _lastTab: null,
+    _lastToggle: null,
+    root: {
+      querySelectorAll(sel) {
+        if (sel === '[data-mobile-tab]') return [tabEl];
+        if (sel === '[data-mobile-toggle]') return [toggleEl];
+        return [];
+      },
+    },
+    _selectMobileTab(name) { this._lastTab = name; },
+    _toggleMobileDeck(kind) { this._lastToggle = kind; },
+  };
+  OmniUI.prototype._bindMobileDeck.call(mobileUi);
+  assert.strictEqual(mobileUi._lastTab, 'live', 'arranca en LIVE');
+  assert.strictEqual((tabEl._listeners.click || []).length, 1);
+  assert.strictEqual((toggleEl._listeners.click || []).length, 1);
+  assert.strictEqual(cleanups.length >= 2, true);
+  tabEl._listeners.click[0]({ preventDefault() {} });
+  toggleEl._listeners.click[0]({ preventDefault() {} });
+  assert.strictEqual(mobileUi._lastTab, 'fx');
+  assert.strictEqual(mobileUi._lastToggle, 'fx');
+  for (const fn of cleanups) fn();
+  assert.strictEqual((tabEl._listeners.click || []).length, 0, 'destroy limpia pestañas');
+  assert.strictEqual((toggleEl._listeners.click || []).length, 0, 'destroy limpia toggles');
+});
+
+test('T20.4: responsive móvil <=760px y landscape <=500px (COMPACT automático y scroll táctil)', () => {
+  const fs = require('fs');
+  const css = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8');
+
+  const mobileIdx = css.lastIndexOf('@media (max-width: 760px)');
+  assert.ok(mobileIdx > 0, 'bloque @media (max-width: 760px) presente');
+  const mobileCss = css.slice(mobileIdx);
+
+  // Oculta escena 3D real y activa chasis COMPACT de 1 columna por CSS.
+  assert.ok(/#om84-stage-3d[\s\S]*?display:\s*none\s*!important/.test(mobileCss));
+  assert.ok(/\.chassis-grid[\s\S]*?display:\s*grid\s*!important/.test(mobileCss));
+  assert.ok(/grid-template-columns:\s*minmax\(0,\s*1fr\)\s*!important/.test(mobileCss));
+
+  // Barra rápida, deck de 4 pestañas y toggles CTRL/FX visibles en móvil.
+  assert.ok(/\.mobile-quick-bar\s*\{[\s\S]*?display:\s*grid/.test(mobileCss));
+  assert.ok(/\.mobile-deck\s*\{[\s\S]*?display:\s*flex/.test(mobileCss));
+  assert.ok(/\.mobile-deck-toggles\s*\{[\s\S]*?display:\s*inline-flex/.test(mobileCss));
+
+  // Matriz con scroll horizontal suave, etiquetas sticky y degradado derecho.
+  assert.ok(/\.no-scrollbar\s*\{[\s\S]*?scrollbar-width:\s*none/.test(css));
+  assert.ok(/\.chord-matrix\s*\{[\s\S]*?overflow-x:\s*auto/.test(mobileCss));
+  assert.ok(/\.chord-matrix\s*\{[\s\S]*?grid-template-columns:\s*repeat\(12,\s*minmax\(64px,\s*1fr\)\)/.test(mobileCss));
+  assert.ok(/\.matrix-row-labels\s*\{[\s\S]*?position:\s*sticky/.test(mobileCss));
+  assert.ok(/\.matrix-frame::after\s*\{[\s\S]*?linear-gradient/.test(mobileCss));
+
+  // Piano melódico deslizable C3–E5 con marca sutil en teclas C y Strumplate visible.
+  assert.ok(/\.melodic-piano-keys\s*\{[\s\S]*?overflow-x:\s*auto/.test(mobileCss));
+  assert.ok(/\[data-midi="48"\][\s\S]*?\[data-midi="60"\][\s\S]*?\[data-midi="72"\][\s\S]*?content:/.test(mobileCss));
+  assert.ok(/\.strumplate\s*\{[\s\S]*?min-height:\s*220px/.test(mobileCss));
+
+  // Controles táctiles cómodos 40–44px.
+  assert.ok(/min-height:\s*4[0-4]px/.test(mobileCss));
+
+  // Landscape <= 500px: rejilla 2 columnas con Strumplate vertical de 72px.
+  const landIdx = css.lastIndexOf('@media (orientation: landscape) and (max-height: 500px)');
+  assert.ok(landIdx > mobileIdx, 'bloque landscape presente después del móvil');
+  const landCss = css.slice(landIdx);
+  assert.ok(/#om84-chassis[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)\s*72px/.test(landCss));
+  assert.ok(/grid-template-areas:\s*"center right"\s*!important/.test(landCss));
+  assert.ok(/\.chassis-left\s*\{[\s\S]*?display:\s*none/.test(landCss));
+  assert.ok(/\.chassis-right\s*\{[\s\S]*?width:\s*72px/.test(landCss));
+  assert.ok(/\.mobile-deck\s*\{[\s\S]*?max-height:\s*38vh/.test(landCss));
+});
+
 // === T17.6 - Teardown completo, carreras destroy() y puente neuronal =======
 
 async function testAsync(name, fn) {

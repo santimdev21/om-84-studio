@@ -1,48 +1,8 @@
 /*!
  * OM-84 Studio — Controlador de Interfaz del Chasis OM-84 (T5.4)
  *
- * Responsabilidades:
- *   - Genera dinámicamente los 36 botones bicolores de la matriz (3 filas x 12
- *     columnas OM84_ROOTS), adaptando etiquetas a CHORDS / SOLO NOTES / HARP ENV
- *     y al toggle QWERTY.
- *   - Genera el Strumplate metálico de 12 bandas con glissando continuo por
- *     puntero/táctil (índice por coordenada Y, sin repetir banda hasta cambiar;
- *     banda 0 abajo y banda 11 arriba), etiquetas QWERTY `1..0 - =` (12 teclas),
- *     estela luminosa con fade y pad MUTE.
- *   - Conecta botones del chasis, Barra Studio y Rack FX con ParameterStore y
- *     callbacks de alto nivel del controlador.
- *   - Actualiza LEDs, pantallas LED (acorde/nota, BPM, Chord Memory, REC WAV),
- *     vúmetro estéreo y pulso sutil del parlante mediante requestAnimationFrame
- *     únicamente cuando `power === true`.
- *
- * VST3-Ready: CERO manipulación de Web Audio en este archivo. Solo se usa
- * ParameterStore y callbacks de alto nivel:
- *   onChordPress(root, quality, meta)
- *   onChordRelease(root, meta)
- *   onSoloNoteOn(midi, velocity, meta)
- *   onSoloNoteOff(midi, meta)
- *   onStrumBand(index, meta)
- *   onMuteHarp()
- *   onRecToggle()
- *   onChordMemoryStep(chord)
- *   getOutputLevel() -> number 0..1 (RMS de salida para vúmetro/parlante)
- *
- * Callbacks de UI pública para Fase 6 (app.js / inputHandlers.js):
- *   setActiveChord(root, quality), clearActiveChord()
- *   setActiveNote(midiOrName), clearActiveNote()
- *   triggerStrumBand(index, meta), pressMute()
- *   setChordMemory(sequencer)
- *   setNeuralMode(mode)  // 'worklet-gru' -> GRU | 'fallback-analog' -> ANALOG
- *   setMidiStatus(label, connected)
- *   setRecording(active, elapsedSec), setRecElapsed(sec)
- *   pulseRhythm(isDownbeat), notifyRhythmStep(stepIndex, isDownbeat)
- *   setDisplayText(text), refreshMatrix(), destroy()
- *
- * Patrón UMD ligero:
- *   - Navegador: window.OmniUI = OmniUI (con .init/.create/.autoInit)
- *   - Node.js:   module.exports = OmniUI
- *
- * No usa import/export ES6 para funcionar también abriendo index.html por file://.
+ * VST3-Ready: CERO manipulación de Web Audio en este archivo.
+ * Solo lee/escribe en ParameterStore y emite callbacks de alto nivel.
  */
 (function (root, factory) {
   'use strict';
@@ -61,9 +21,6 @@
     Object.freeze({ key: 'seventh', quality: '7th', label: '7TH', aria: 'séptima' }),
   ]);
 
-  // Hints visuales QWERTY por fila (3 x 12 columnas). Exportados para T6.1.
-  // La fila inferior añade ` y ↵ (Enter) para completar 12 columnas sin chocar
-  // con la fila numérica 1..= reservada al Strumplate en T6.1.
   var QWERTY_HINTS = Object.freeze([
     Object.freeze(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']']),
     Object.freeze(['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", '\\']),
@@ -96,7 +53,6 @@
     aug: ['maj', 'min', 'seventh'],
   });
 
-  // T12.2: 12 contactos físicos del Strumplate con etiquetas QWERTY `1..0 - =`.
   var BAND_COUNT = 12;
   var STRUM_HINTS = Object.freeze(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=']);
   var MATRIX_COUNT = 36;
@@ -112,9 +68,18 @@
     'soloVolume', 'rhythmBank', 'chordMemoryMode', 'chordMemoryRepeat', 'buttonColorway',
     'showHovers', 'keyboardPolyMode', 'melodicMatrixRole', 'fxRackOpen',
     'mainsHumEnabled',
+    'masterVolume', 'chordVolume', 'harpVolume', 'rhythmVolume', 'voiceBlend',
+    'harpSustain',
   ]);
 
-  // === Utilidades =============================================================
+  var KNOB_FILL_PARAMS = Object.freeze({
+    masterVolume: true,
+    chordVolume: true,
+    soloVolume: true,
+    harpVolume: true,
+    rhythmVolume: true,
+    voiceBlend: true,
+  });
 
   function clamp(value, min, max) {
     if (value < min) return min;
@@ -219,11 +184,6 @@
     while (node && node.firstChild) node.removeChild(node.firstChild);
   }
 
-  // === Constructor OmniUI =====================================================
-
-  /**
-   * @param {Object|ParameterStore} [options] { store, root, theory, chordMemory, callbacks, ... }
-   */
   function OmniUI(options) {
     if (!(this instanceof OmniUI)) return new OmniUI(options);
     if (isStoreLike(options)) options = { store: options };
@@ -293,9 +253,11 @@
     this._vuRightSegs = [];
     this._strumPointers = typeof Map === 'function' ? new Map() : null;
     this._rootRows = Object.create(null);
+    this._matrixMidiHoldCount = Object.create(null);
     this._shiftLatchedRoot = null;
     this._activeChord = null;
     this._activeNote = null;
+    this._mobileTab = 'live';
 
     this.refs = this._collectRefs();
 
@@ -305,13 +267,15 @@
 
     this._bindParamControls();
     this._bindActions();
+    this._bindMobileDeck();
+    this._bindMobilePianoRail();
     this._bindChordMemory();
     this._bindStrumplate();
+    this._bindTouchGuards();
 
     this._bindStore();
     this._initializeState();
 
-    // Fase 14: instancia el controlador de hardware 3D Blender si está disponible en DOM.
     this.blenderUI = null;
     var stage3d = this._byId('om84-stage-3d');
     var BlenderUICtor = (typeof window !== 'undefined' && window.OmniBlenderUI) || null;
@@ -332,7 +296,6 @@
       }
     }
 
-    // Fase 16: instancia el teclado melódico desplegable (KEYBOARD / HARP) si está en DOM.
     this.melodicKeyboard = null;
     var mkDock = this._byId('melodic-keyboard-dock');
     var MkCtor = (typeof window !== 'undefined' && window.OmniMelodicKeyboard) || null;
@@ -346,7 +309,6 @@
         }
         var baseSoloOn = mkCallbacks.onSoloNoteOn;
         var baseSoloOff = mkCallbacks.onSoloNoteOff;
-        // T17.12: el piano táctil/ratón actualiza el HUD y la matriz igual que QWERTY/MIDI.
         mkCallbacks.onSoloNoteOn = function (midi, velocity, meta) {
           if (selfUi.store.get('power') === true) {
             selfUi.setActiveNote(midi, { index: meta && meta.index });
@@ -372,7 +334,7 @@
 
     this._knobInstances = [];
     if (typeof window !== 'undefined' && window.OmniKnobControl &&
-        typeof window.OmniKnobControl.initAll === 'function') {
+      typeof window.OmniKnobControl.initAll === 'function') {
       try {
         var knobInstances = window.OmniKnobControl.initAll(this.store, this.root);
         if (Array.isArray(knobInstances)) this._knobInstances = knobInstances;
@@ -385,8 +347,6 @@
       window.__omniUI = this;
     }
   }
-
-  // === Refs y helpers DOM =====================================================
 
   OmniUI.prototype._byId = function (id) {
     if (!id) return null;
@@ -408,6 +368,7 @@
       strumplate: this._byId('strumplate'),
       strumBands: this._byId('strumplate-bands'),
       mutePad: this._byId('mute-pad'),
+      pianoKeys: this._byId('melodic-piano-keys'),
       primaryDisplay: this._byId('primary-display'),
       chordMemoryDisplay: this._byId('chord-memory-display'),
       bpmDisplay: this._byId('bpm-display'),
@@ -416,12 +377,16 @@
       hudMemory: this._byId('hud-memory'),
       hudNeuralBadge: this._byId('hud-neural-badge'),
       hudMidiDot: this._byId('hud-midi-dot'),
+      realHudChord: this._byId('real-hud-chord'),
+      realHudBpm: this._byId('real-hud-bpm'),
+      realHudMemory: this._byId('real-hud-memory'),
       setupToggle: this._byId('studio-setup-toggle'),
       setupPopover: this._byId('studio-setup-popover'),
       recBtn: this._byId('rec-wav-btn'),
       recTimer: this._byId('rec-timer'),
       recLabel: this.root.querySelector ? this.root.querySelector('#rec-wav-btn .rec-label') : null,
       fileNotice: this._byId('file-protocol-notice'),
+      mobileDeck: this._byId('mobile-deck'),
       vuLeft: this._byId('vu-meter-left'),
       vuRight: this._byId('vu-meter-right'),
       fxRack: this.root.querySelector ? this.root.querySelector('.fx-rack') : null,
@@ -455,7 +420,30 @@
     }
   };
 
-  // === Matriz de 36 botones bicolores =========================================
+  OmniUI.prototype._syncRangeFill = function (el) {
+    if (!el || !el.style) return;
+    var min = Number(el.min || 0);
+    var max = Number(el.max || 1);
+    var val = Number(el.value || 0);
+    var pct = max > min ? clamp(((val - min) / (max - min)) * 100, 0, 100) : 0;
+    el.style.background = 'linear-gradient(to right, #D69A42 ' + pct.toFixed(1) + '%, #19120C ' + pct.toFixed(1) + '%)';
+  };
+
+  OmniUI.prototype._bindTouchGuards = function () {
+    var self = this;
+    var target = this.refs.chassis;
+    if (!target || typeof target.addEventListener !== 'function') return;
+    var onContextMenu = function (event) {
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    };
+    target.addEventListener('contextmenu', onContextMenu);
+    this._cleanups.push(function () {
+      target.removeEventListener('contextmenu', onContextMenu);
+    });
+    return self;
+  };
+
+  // === Matriz de 36 botones ===================================================
 
   OmniUI.prototype._buildMatrix = function () {
     var container = this.refs.matrix;
@@ -508,7 +496,6 @@
       if (typeof button.setPointerCapture === 'function' && event.pointerId !== undefined) {
         try { button.setPointerCapture(event.pointerId); } catch (err) { /* DOM sintético */ }
       }
-      // No forzar .focus() en clics de puntero: evita anillo azul residual sobre .matrix-key.
       self._pressMatrixButton(button, event);
       if (self._destroyed) self._releaseMatrixButton(button, event);
     };
@@ -566,6 +553,18 @@
     return this._rootRows[root];
   };
 
+  OmniUI.prototype._pressedRowsForRoot = function (root) {
+    var rows = [];
+    for (var i = 0; i < this._matrixButtons.length; i++) {
+      var b = this._matrixButtons[i];
+      if (b.__omniPressed && b.getAttribute('data-root') === root) {
+        var rowKey = b.getAttribute('data-row-key');
+        if (rowKey && rows.indexOf(rowKey) === -1) rows.push(rowKey);
+      }
+    }
+    return rows;
+  };
+
   OmniUI.prototype._matrixActsAsChords = function () {
     var mode = this.store.get('playMode') || 'chords';
     if (mode === 'chords') return true;
@@ -593,7 +592,7 @@
       try {
         var resolved = this.theory.resolveOM84Quality(pressedRows, modifier);
         if (resolved) return resolved;
-      } catch (err) { /* fallback abajo */ }
+      } catch (err) { /* fallback */ }
     }
     if (modifier && modifier !== 'none') return modifier;
     if (!pressedRows || pressedRows.length === 0) return fallbackQuality || 'major';
@@ -647,25 +646,19 @@
       var isMemory = this._shouldLatchChord();
       var sameRootActive = this._activeChord && this._activeChord.root === root;
       var releasedShiftRoot = null;
+
       if (!isShiftClick || !sameRootActive) {
-        if (!sameRootActive && !isMemory) {
-          var existingKeys = Object.keys(this._rootRows);
-          for (var rk = 0; rk < existingKeys.length; rk++) {
-            if (existingKeys[rk] !== root) delete this._rootRows[existingKeys[rk]];
+        var existingKeys = Object.keys(this._rootRows);
+        for (var rk = 0; rk < existingKeys.length; rk++) {
+          var otherRoot = existingKeys[rk];
+          if (otherRoot === root) continue;
+          // No borrar filas de otra raíz que siga físicamente pulsada (multi-touch).
+          if (isMemory || this._pressedRowsForRoot(otherRoot).length === 0) {
+            delete this._rootRows[otherRoot];
           }
-          if (!isShiftClick && this._shiftLatchedRoot && this._shiftLatchedRoot !== root) {
-            releasedShiftRoot = this._shiftLatchedRoot;
-            this._shiftLatchedRoot = null;
-          }
-        } else if (!sameRootActive && isMemory) {
-          // Con MEMORY activo, al pulsar otra raíz liberamos los botones enclavados de la raíz anterior.
-          var prevKeys = Object.keys(this._rootRows);
-          for (var pk = 0; pk < prevKeys.length; pk++) {
-            if (prevKeys[pk] !== root) delete this._rootRows[prevKeys[pk]];
-          }
-          if (this._shiftLatchedRoot && this._shiftLatchedRoot !== root) {
-            releasedShiftRoot = this._shiftLatchedRoot;
-          }
+        }
+        if (!isShiftClick && this._shiftLatchedRoot && this._shiftLatchedRoot !== root) {
+          releasedShiftRoot = this._shiftLatchedRoot;
           this._shiftLatchedRoot = null;
         }
       }
@@ -680,7 +673,6 @@
           }
         }
         if (isMemory && rows.indexOf(rowDef.key) !== -1 && rows.length > 1) {
-          // Permitir alternar una fila extra con clic en MEMORY si ya hay más de una combinada.
           rows.splice(rows.indexOf(rowDef.key), 1);
         } else if (rows.indexOf(rowDef.key) === -1) {
           rows.push(rowDef.key);
@@ -693,6 +685,10 @@
         }
       } else {
         rows = this._rootRowList(root);
+        var heldSameRoot = this._pressedRowsForRoot(root);
+        for (var hr = 0; hr < heldSameRoot.length; hr++) {
+          if (rows.indexOf(heldSameRoot[hr]) === -1) rows.push(heldSameRoot[hr]);
+        }
         if (rows.indexOf(rowDef.key) === -1) rows.push(rowDef.key);
         button.__omniShiftLatched = false;
       }
@@ -705,8 +701,8 @@
       this._updatePrimaryDisplay();
 
       if (this.chordMemory && typeof this.chordMemory.getState === 'function' &&
-          this.chordMemory.getState() === 'recording' &&
-          typeof this.chordMemory.recordChord === 'function') {
+        this.chordMemory.getState() === 'recording' &&
+        typeof this.chordMemory.recordChord === 'function') {
         try {
           this.chordMemory.recordChord({ root: root, quality: quality });
         } catch (err) { /* validación de ChordMemory */ }
@@ -741,6 +737,9 @@
           velocity = Math.round((0.42 + relY * 0.58) * 100) / 100;
         }
       }
+      var midiKey = Math.round(midi);
+      this._matrixMidiHoldCount[midiKey] = (this._matrixMidiHoldCount[midiKey] || 0) + 1;
+      button.__omniMidi = midiKey;
       this._activeNote = { midi: midi, note: note, index: index };
       this._activeChord = null;
       button.classList.add('is-active');
@@ -770,13 +769,12 @@
     button.__omniPointerId = null;
 
     if (typeof button.releasePointerCapture === 'function' &&
-        pointerId !== null && event && event.pointerId === pointerId) {
+      pointerId !== null && event && event.pointerId === pointerId) {
       try { button.releasePointerCapture(pointerId); } catch (err) { /* ya liberado */ }
     }
 
     var mode = button.__omniMode || 'chords';
     var index = Number(button.getAttribute('data-index'));
-
     var isMemoryChord = mode === 'chords' && this._shouldLatchChord();
 
     this._invoke('onMatrixKeyUp', {
@@ -795,9 +793,6 @@
       var rowIndex = Number(button.getAttribute('data-row'));
       var rowDef = ROWS[rowIndex] || ROWS[0];
 
-      // Con MEMORY activo, todos los botones del acorde (incluidos acordes combinados
-      // como C + Cm = Cdim) permanecen visualmente enclavados hasta cambiar de acorde
-      // o apagar MEMORY.
       if (isMemoryChord) {
         var memRows = this._rootRows[root] || [];
         if (memRows.length > 0) {
@@ -812,8 +807,6 @@
         }
       }
 
-      // Si el usuario combinó filas con Shift+Click, mantenemos la combinación visible/activa
-      // hasta que pulse otro acorde o suelte con un clic normal.
       if (button.__omniShiftLatched && this._shiftLatchedRoot === root) {
         button.__omniShiftLatched = false;
         var latchedRows = this._rootRows[root] || [];
@@ -823,11 +816,9 @@
         }
       }
 
-      var rows = this._rootRows[root] || [];
-      var pos = rows.indexOf(rowDef.key);
-      if (pos !== -1) rows.splice(pos, 1);
-
+      var rows = this._pressedRowsForRoot(root);
       if (rows.length > 0) {
+        this._rootRows[root] = rows;
         var nextQuality = this._computeChordQuality(rows, rowDef.quality);
         this._activeChord = { root: root, quality: nextQuality };
         this._paintChordButtons(root, rows);
@@ -848,7 +839,6 @@
           this._activeChord = null;
           this._updatePrimaryDisplay();
         } else {
-          // No apagar visualmente el acorde activo actual al soltar una columna distinta.
           for (var mb = 0; mb < this._matrixButtons.length; mb++) {
             var mbtn = this._matrixButtons[mb];
             if (mbtn.getAttribute('data-root') === root) {
@@ -867,15 +857,26 @@
       return;
     }
 
-    var midi = Number(button.getAttribute('data-midi'));
+    var midi = isFiniteNumber(button.__omniMidi)
+      ? button.__omniMidi
+      : Number(button.getAttribute('data-midi'));
     var note = button.getAttribute('data-note') || '';
+    button.__omniMidi = null;
     button.classList.remove('is-active');
     button.setAttribute('aria-pressed', 'false');
-    if (this._activeNote && this._activeNote.midi === midi) {
-      this._activeNote = null;
-      this._updatePrimaryDisplay();
-    }
+
     if (isFiniteNumber(midi)) {
+      var midiKey = Math.round(midi);
+      var count = (this._matrixMidiHoldCount[midiKey] || 1) - 1;
+      if (count > 0) {
+        this._matrixMidiHoldCount[midiKey] = count;
+        return;
+      }
+      delete this._matrixMidiHoldCount[midiKey];
+      if (this._activeNote && this._activeNote.midi === midi) {
+        this._activeNote = null;
+        this._updatePrimaryDisplay();
+      }
       this._invoke('onSoloNoteOff', midi, {
         source: 'matrix',
         mode: mode,
@@ -888,7 +889,6 @@
 
   OmniUI.prototype._refreshMatrix = function () {
     if (!this._matrixButtons || this._matrixButtons.length === 0) return;
-    var mode = this.store.get('playMode') || 'chords';
     var showQwerty = this.store.get('showQwerty') !== false;
     var roots = (this.theory && this.theory.OM84_ROOTS) ||
       ['Db', 'Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'Gb'];
@@ -901,10 +901,10 @@
           if (!btn) continue;
           var root = roots[col];
           var color = 'white';
-          if (this.theory && typeof this.theory.getRootColor === 'function') {
-            color = this.theory.getRootColor(root);
-          } else if (root === 'Db' || root === 'Ab' || root === 'Eb' || root === 'Bb' || root === 'Gb') {
+          if (rowDef.key === 'seventh') {
             color = 'black';
+          } else if (rowDef.key === 'min') {
+            color = (root === 'Db' || root === 'Bb' || root === 'D' || root === 'B') ? 'white' : 'black';
           }
           var hint = QWERTY_HINTS[row][col];
           btn.classList.toggle('key-black', color === 'black');
@@ -970,7 +970,6 @@
         noteBtn.classList.toggle('key-black', noteColor === 'black');
         noteBtn.classList.toggle('key-white', noteColor !== 'black');
         noteBtn.removeAttribute('data-root');
-        noteBtn.removeAttribute('data-row-key');
         noteBtn.setAttribute('data-row', String(r));
         noteBtn.setAttribute('data-row-key', 'note');
         noteBtn.setAttribute('data-midi', String(midi));
@@ -1005,15 +1004,17 @@
       btn.setAttribute('aria-pressed', 'false');
       btn.__omniPressed = false;
       btn.__omniPointerId = null;
+      btn.__omniMidi = null;
     }
     this._rootRows = Object.create(null);
+    this._matrixMidiHoldCount = Object.create(null);
     this._shiftLatchedRoot = null;
     this._activeChord = null;
     this._activeNote = null;
     this._updatePrimaryDisplay();
   };
 
-  // === API pública de estado visual (para QWERTY/MIDI de Fase 6) =============
+  // === API pública de estado visual ===========================================
 
   OmniUI.prototype.setActiveChord = function (root, quality, options) {
     if (!root) return;
@@ -1027,9 +1028,9 @@
     }
     this._updatePrimaryDisplay();
     if (options && options.record && this.chordMemory &&
-        typeof this.chordMemory.getState === 'function' &&
-        this.chordMemory.getState() === 'recording' &&
-        typeof this.chordMemory.recordChord === 'function') {
+      typeof this.chordMemory.getState === 'function' &&
+      this.chordMemory.getState() === 'recording' &&
+      typeof this.chordMemory.recordChord === 'function') {
       try {
         this.chordMemory.recordChord({ root: root, quality: activeQuality });
       } catch (err) { /* noop */ }
@@ -1099,8 +1100,8 @@
     for (var i = 0; i < this._matrixButtons.length; i++) {
       var btn = this._matrixButtons[i];
       if (targetMidi === undefined ||
-          Number(btn.getAttribute('data-midi')) === targetMidi ||
-          btn.getAttribute('data-note') === targetMidi) {
+        Number(btn.getAttribute('data-midi')) === targetMidi ||
+        btn.getAttribute('data-note') === targetMidi) {
         btn.classList.remove('is-active');
         btn.setAttribute('aria-pressed', 'false');
       }
@@ -1112,7 +1113,7 @@
       this.melodicKeyboard.clearActiveNote(targetMidi);
     }
     if (this._activeNote && (targetMidi === undefined ||
-        this._activeNote.midi === targetMidi || this._activeNote.note === targetMidi)) {
+      this._activeNote.midi === targetMidi || this._activeNote.note === targetMidi)) {
       this._activeNote = null;
       this._updatePrimaryDisplay();
     }
@@ -1123,6 +1124,7 @@
     var clipped = value.slice(0, 28);
     if (this.refs.primaryDisplay) this.refs.primaryDisplay.textContent = clipped;
     if (this.refs.hudChord) this.refs.hudChord.textContent = clipped;
+    if (this.refs.realHudChord) this.refs.realHudChord.textContent = clipped;
   };
 
   OmniUI.prototype._updatePrimaryDisplay = function () {
@@ -1156,25 +1158,19 @@
       band.setAttribute('data-key-hint', STRUM_HINTS[i]);
       band.setAttribute('aria-label', 'Banda ' + (i + 1) + ' de ' + BAND_COUNT + ' del Strumplate (tecla ' + STRUM_HINTS[i] + ')');
 
-      var idxSpan = document.createElement('span');
-      idxSpan.className = 'strum-band-index';
-      idxSpan.textContent = pad2(i + 1);
       var tagSpan = document.createElement('span');
       tagSpan.className = 'strum-band-tag';
       tagSpan.textContent = STRUM_HINTS[i];
       var fillSpan = document.createElement('span');
       fillSpan.className = 'strum-band-fill';
 
-      band.__omniIdxSpan = idxSpan;
       band.__omniHintSpan = tagSpan;
-      band.appendChild(idxSpan);
       band.appendChild(tagSpan);
       band.appendChild(fillSpan);
 
       var self = this;
       var onBandClick = function (event) {
         if (self._destroyed) return;
-        // Teclado (detail === 0): el puntero ya se gestiona en pointerdown/move.
         if (event.detail === 0) {
           var index = Number(event.currentTarget.getAttribute('data-band-index'));
           self.triggerStrumBand(index, { source: 'keyboard' });
@@ -1193,18 +1189,20 @@
     this._refreshStrumplateHints();
   };
 
-  // T12.2: etiquetas QWERTY de las 12 bandas (`1..0 - =`) según `showQwerty`.
   OmniUI.prototype._refreshStrumplateHints = function () {
     var showQwerty = this.store && this.store.get('showQwerty') !== false;
+    if (this.root && this.root.classList) {
+      this.root.classList.toggle('show-qwerty', showQwerty);
+    }
     for (var i = 0; i < this._strumBands.length; i++) {
       var band = this._strumBands[i];
       var hint = STRUM_HINTS[i] || '';
-      if (band.__omniHintSpan) band.__omniHintSpan.textContent = showQwerty ? hint : 'STRUM';
+      if (band.__omniHintSpan) band.__omniHintSpan.textContent = hint;
       band.setAttribute('data-key-hint', showQwerty ? hint : '');
       band.setAttribute(
         'aria-label',
         'Banda ' + (i + 1) + ' de ' + BAND_COUNT + ' del Strumplate' +
-          (showQwerty ? ' (tecla ' + hint + ')' : '')
+        (showQwerty ? ' (tecla ' + hint + ')' : '')
       );
     }
   };
@@ -1225,7 +1223,7 @@
       if (self._strumPointers.has(event.pointerId)) return;
 
       self._strumRect = bandsEl.getBoundingClientRect();
-      var index = self._bandIndexFromY(event.clientY);
+      var index = self._bandIndexFromPoint(event.clientX, event.clientY, false);
       if (index < 0) return;
 
       if (typeof plate.setPointerCapture === 'function' && event.pointerId !== undefined) {
@@ -1241,9 +1239,8 @@
       if (!self._strumPointers || !self._strumPointers.has(event.pointerId)) return;
       event.preventDefault();
       var lastIndex = self._strumPointers.get(event.pointerId);
-      var index = self._bandIndexFromY(event.clientY);
-      if (index < 0) return;
-      if (index === lastIndex) return;
+      var index = self._bandIndexFromPoint(event.clientX, event.clientY, true);
+      if (index < 0 || index === lastIndex) return;
       self._strumPointers.set(event.pointerId, index);
       self._triggerBandFromPointer(index, event.clientY, event.pointerId);
     };
@@ -1252,7 +1249,7 @@
       if (!self._strumPointers || !self._strumPointers.has(event.pointerId)) return;
       self._strumPointers.delete(event.pointerId);
       if (typeof plate.releasePointerCapture === 'function' &&
-          (typeof plate.hasPointerCapture !== 'function' || plate.hasPointerCapture(event.pointerId))) {
+        (typeof plate.hasPointerCapture !== 'function' || plate.hasPointerCapture(event.pointerId))) {
         try { plate.releasePointerCapture(event.pointerId); } catch (err) { /* ya libre */ }
       }
       if (self._strumPointers.size === 0) {
@@ -1276,18 +1273,33 @@
     });
   };
 
-  OmniUI.prototype._bandIndexFromY = function (clientY) {
+  OmniUI.prototype._isStrumHorizontal = function () {
+    return typeof window !== 'undefined' &&
+      window.innerWidth <= 760 &&
+      window.innerHeight > window.innerWidth;
+  };
+
+  OmniUI.prototype._bandIndexFromPoint = function (clientX, clientY, clampOutside) {
     var bandsEl = this.refs.strumBands;
-    if (!bandsEl || !isFiniteNumber(clientY)) return -1;
+    if (!bandsEl) return -1;
     var rect = this._strumRect || bandsEl.getBoundingClientRect();
-    if (!rect || rect.height <= 0) return -1;
-    if (clientY < rect.top || clientY > rect.bottom) return -1;
-    var rel = (clientY - rect.top) / rect.height;
-    // T12.2: la placa se apila con banda 0 abajo (column-reverse). El borde
-    // superior corresponde a la banda 11 y el inferior a la banda 0, de modo
-    // que rasguear de abajo hacia arriba dispara 0..11 en orden musical real.
-    var index = BAND_COUNT - 1 - Math.floor(rel * BAND_COUNT);
-    return clamp(index, 0, BAND_COUNT - 1);
+    if (!rect || rect.width <= 0 || rect.height <= 0) return -1;
+
+    if (this._isStrumHorizontal()) {
+      if (!isFiniteNumber(clientX)) return -1;
+      if (!clampOutside && (clientX < rect.left || clientX > rect.right)) return -1;
+      var relX = clamp((clientX - rect.left) / rect.width, 0, 0.9999);
+      return clamp(Math.floor(relX * BAND_COUNT), 0, BAND_COUNT - 1);
+    }
+
+    if (!isFiniteNumber(clientY)) return -1;
+    if (!clampOutside && (clientY < rect.top || clientY > rect.bottom)) return -1;
+    var relY = clamp((clientY - rect.top) / rect.height, 0, 0.9999);
+    return clamp(BAND_COUNT - 1 - Math.floor(relY * BAND_COUNT), 0, BAND_COUNT - 1);
+  };
+
+  OmniUI.prototype._bandIndexFromY = function (clientY) {
+    return this._bandIndexFromPoint(null, clientY, false);
   };
 
   OmniUI.prototype._triggerBandFromPointer = function (index, clientY, pointerId) {
@@ -1310,7 +1322,6 @@
     var band = this._strumBands[index];
     if (!band) return;
     if (band.__omniTimer) clearTimeout(band.__omniTimer);
-    // Sin forced reflow (void band.offsetWidth): evita lag de UI al rasguear rápido.
     band.classList.add('is-active');
     band.__omniTimer = setTimeout(function () {
       band.classList.remove('is-active');
@@ -1320,11 +1331,6 @@
     if (this._bandTimers.length > 40) this._bandTimers.shift();
   };
 
-  /**
-   * Dispara una banda del Strumplate con feedback visual y callback de alto nivel.
-   * @param {number} index 0..11
-   * @param {Object} [meta]
-   */
   OmniUI.prototype.triggerStrumBand = function (index, meta) {
     if (this._destroyed) return;
     var bandIndex = Math.floor(Number(index));
@@ -1406,8 +1412,6 @@
     this._updateVuMeters(0, 0);
   };
 
-  // === Bucle requestAnimationFrame (solo power === true) ======================
-
   OmniUI.prototype._readOutputLevel = function () {
     var raw = 0;
     if (typeof this.callbacks.getOutputLevel === 'function') {
@@ -1435,7 +1439,6 @@
 
     var reduceMotion = this._prefersReducedMotion();
 
-    // Limitar repintados visuales a ~30 fps (32 ms) para eliminar lag de UI sin afectar el audio.
     if (this._lastTickMs && (now - this._lastTickMs) < 32) {
       if (typeof requestAnimationFrame === 'function') {
         this._rafId = requestAnimationFrame(this._boundTick);
@@ -1449,8 +1452,6 @@
     this._level += (raw - this._level) * coef;
     if (this._level < 0.001 && raw === 0) this._level = 0;
 
-    // Solo mutar DOM del parlante en vista COMPACT (donde #speaker es visible) usando
-    // transform puro GPU; evita repintar el SVG de 1600x900 en vista REAL cada frame.
     if (reduceMotion) {
       if (this._lastPaintedLevel !== 0) {
         this._lastPaintedLevel = 0;
@@ -1464,14 +1465,12 @@
       }
     }
 
-    // Vúmetro estéreo: omitir actualizaciones cuando el Rack FX está oculto o en silencio.
     var fxVisible = !this.refs.fxRack || !this.refs.fxRack.hidden;
     if (fxVisible && (raw > 0.001 || this._vuCountLeft > 0 || this._vuCountRight > 0)) {
       var right = clamp(raw * (0.92 + 0.08 * Math.sin(now * 0.004)), 0, 1);
       this._updateVuMeters(raw, right);
     }
 
-    // Pulso de tempo del LED RHYTHM (o destello externo notifyRhythmStep).
     if (this.refs.ledRhythm) {
       var playing = this.store.get('rhythmPlaying') === true;
       var strongPulse = now < this._rhythmPulseUntil;
@@ -1526,9 +1525,7 @@
     if (resetVisuals) {
       this._lastPaintedLevel = 0;
       this._rhythmLedDirty = false;
-      if (this.refs.speaker) {
-        this.refs.speaker.style.transform = '';
-      }
+      if (this.refs.speaker) this.refs.speaker.style.transform = '';
       this._resetVuMeters();
       if (this.refs.ledRhythm) {
         this.refs.ledRhythm.style.opacity = '';
@@ -1550,7 +1547,7 @@
     this.pulseRhythm(isDownbeat);
   };
 
-  // === Enlaces a ParameterStore y acciones del chasis =========================
+  // === Controles de parámetro y acciones ======================================
 
   OmniUI.prototype._isInsideChassis = function (el) {
     if (!el) return false;
@@ -1595,6 +1592,13 @@
           };
           el.addEventListener('change', onCheck);
           self._cleanups.push(function () { el.removeEventListener('change', onCheck); });
+        } else if (tag === 'input' && el.type === 'range') {
+          var onRange = function () {
+            var value = schema.type === 'number' ? Number(el.value) : el.value;
+            self.store.set(paramId, value);
+          };
+          el.addEventListener('input', onRange);
+          self._cleanups.push(function () { el.removeEventListener('input', onRange); });
         } else {
           var onClick = function (event) {
             if (event && typeof event.preventDefault === 'function') event.preventDefault();
@@ -1648,7 +1652,6 @@
             if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
             self._setSetupMenuOpen(self.refs.setupPopover ? self.refs.setupPopover.hidden : false);
           }
-          // Solo los botones físicos dentro del Omnichord suenan (no la barra exterior ni el pad MUTE táctil).
           if (insideChassis && action !== 'mute-harp') {
             self._invoke('onButtonInteract', self._buttonInteractKind(el, null));
           }
@@ -1658,7 +1661,6 @@
       })(actions[i]);
     }
 
-    // Fase 15: cerrar el popover SETUP al hacer clic fuera o pulsar Escape.
     if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
       var onDocClick = function (event) {
         if (self._destroyed || !self.refs.setupPopover || self.refs.setupPopover.hidden) return;
@@ -1680,13 +1682,185 @@
     }
   };
 
+  OmniUI.prototype._bindMobilePianoRail = function () {
+    var self = this;
+    var piano = this.refs.pianoKeys;
+    if (!piano || !this.root || typeof this.root.querySelectorAll !== 'function') return;
+
+    var slider = this.root.querySelector('[data-mk-scroll]');
+    var applyScrollPct = function (pct) {
+      var maxScroll = Math.max(0, piano.scrollWidth - piano.clientWidth);
+      var clampedPct = clamp(Number(pct) || 0, 0, 100);
+      piano.scrollLeft = (clampedPct / 100) * maxScroll;
+      if (slider) slider.value = String(Math.round(clampedPct));
+    };
+
+    if (slider) {
+      var onInput = function () { applyScrollPct(slider.value); };
+      slider.addEventListener('input', onInput);
+      this._cleanups.push(function () { slider.removeEventListener('input', onInput); });
+    }
+
+    var jumpBtns = this.root.querySelectorAll('[data-mk-jump]');
+    for (var i = 0; i < jumpBtns.length; i++) {
+      (function (btn) {
+        var onJump = function (event) {
+          if (self._destroyed) return;
+          if (event && typeof event.preventDefault === 'function') event.preventDefault();
+          applyScrollPct(btn.getAttribute('data-mk-jump') === 'high' ? 100 : 0);
+        };
+        btn.addEventListener('click', onJump);
+        self._cleanups.push(function () { btn.removeEventListener('click', onJump); });
+      })(jumpBtns[i]);
+    }
+  };
+
+  OmniUI.prototype._syncRhythmBank = function () {
+    if (!this.root || typeof this.root.querySelectorAll !== 'function' || !this.store) return;
+    var bankB = this.store.get('rhythmBank') === true;
+    var style = this.store.get('rhythmStyle');
+    var bankLabel = bankB ? 'BANK B' : 'BANK A';
+
+    var bankBtns = this.root.querySelectorAll('[data-param="rhythmBank"]');
+    for (var b = 0; b < bankBtns.length; b++) {
+      bankBtns[b].textContent = bankLabel;
+      bankBtns[b].setAttribute('aria-label', 'Banco de ritmos: ' + bankLabel);
+    }
+
+    var bankLabels = this.root.querySelectorAll('[data-rhythm-bank-label]');
+    for (var l = 0; l < bankLabels.length; l++) {
+      bankLabels[l].textContent = 'RHYTHM · ' + bankLabel;
+    }
+
+    var duals = this.root.querySelectorAll('[data-bank-a][data-bank-b]');
+    for (var i = 0; i < duals.length; i++) {
+      var el = duals[i];
+      var activeStyle = bankB ? el.getAttribute('data-bank-b') : el.getAttribute('data-bank-a');
+      var activeLabel = bankB ? el.getAttribute('data-label-b') : el.getAttribute('data-label-a');
+      if (activeStyle) el.setAttribute('data-value', activeStyle);
+      if (activeLabel) {
+        el.textContent = activeLabel;
+        el.setAttribute('aria-label', 'Ritmo ' + activeLabel);
+      }
+      var active = style === activeStyle;
+      el.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (el.classList) el.classList.toggle('is-active', active);
+    }
+  };
+
+  OmniUI.prototype._updateKnobFill = function (paramId, value) {
+    if (!this.root || typeof this.root.querySelectorAll !== 'function') return;
+    var fills = this.root.querySelectorAll('[data-knob-fill="' + paramId + '"]');
+    if (!fills || fills.length === 0) return;
+    var schema = resolveSchema(this.store, paramId);
+    var min = schema && isFiniteNumber(schema.min) ? schema.min : 0;
+    var max = schema && isFiniteNumber(schema.max) ? schema.max : 1;
+    var num = isFiniteNumber(value) ? value : Number(this.store && this.store.get ? this.store.get(paramId) : 0);
+    if (!isFiniteNumber(num)) num = min;
+    var norm = max > min ? clamp((num - min) / (max - min), 0, 1) : 0;
+    var pct = Math.round(norm * 1000) / 10;
+    var width = (pct % 1 === 0 ? String(pct) : pct.toFixed(1)) + '%';
+    for (var i = 0; i < fills.length; i++) {
+      if (fills[i] && fills[i].style) fills[i].style.width = width;
+    }
+  };
+
+  OmniUI.prototype._updateAllKnobFills = function () {
+    var ids = Object.keys(KNOB_FILL_PARAMS);
+    for (var i = 0; i < ids.length; i++) {
+      this._updateKnobFill(ids[i], this.store ? this.store.get(ids[i]) : undefined);
+    }
+  };
+
+  OmniUI.prototype._syncMobileDeckToggles = function () {
+    if (!this.root || typeof this.root.querySelectorAll !== 'function') return;
+    var deck = (this.refs && this.refs.mobileDeck) || (this._byId && this._byId('mobile-deck')) || null;
+    var open = deck ? !deck.hidden : true;
+    var tab = this._mobileTab || 'live';
+    var toggles = this.root.querySelectorAll('[data-mobile-toggle]');
+    for (var i = 0; i < toggles.length; i++) {
+      var kind = toggles[i].getAttribute('data-mobile-toggle');
+      var active = open && (kind === 'fx' ? tab === 'fx' : tab !== 'fx');
+      toggles[i].setAttribute('aria-expanded', active ? 'true' : 'false');
+      if (toggles[i].classList) toggles[i].classList.toggle('is-active', active);
+    }
+  };
+
+  OmniUI.prototype._selectMobileTab = function (name) {
+    var valid = { live: true, mixer: true, memory: true, fx: true };
+    var tab = valid[name] ? name : 'live';
+    this._mobileTab = tab;
+    if (this.root && typeof this.root.querySelectorAll === 'function') {
+      var tabs = this.root.querySelectorAll('[data-mobile-tab]');
+      for (var i = 0; i < tabs.length; i++) {
+        var isActive = tabs[i].getAttribute('data-mobile-tab') === tab;
+        tabs[i].setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (tabs[i].classList) tabs[i].classList.toggle('is-active', isActive);
+      }
+      var panes = this.root.querySelectorAll('[data-mobile-pane]');
+      for (var p = 0; p < panes.length; p++) {
+        panes[p].hidden = panes[p].getAttribute('data-mobile-pane') !== tab;
+      }
+    }
+    var deck = (this.refs && this.refs.mobileDeck) || (this._byId && this._byId('mobile-deck')) || null;
+    if (deck) deck.hidden = false;
+    this._syncMobileDeckToggles();
+  };
+
+  OmniUI.prototype._toggleMobileDeck = function (kind) {
+    var deck = (this.refs && this.refs.mobileDeck) || (this._byId && this._byId('mobile-deck')) || null;
+    if (!deck) return;
+    var hidden = !!deck.hidden;
+    var tab = this._mobileTab || 'live';
+    if (kind === 'fx') {
+      if (hidden || tab !== 'fx') this._selectMobileTab('fx');
+      else {
+        deck.hidden = true;
+        this._syncMobileDeckToggles();
+      }
+    } else if (hidden || tab === 'fx') {
+      this._selectMobileTab('live');
+    } else {
+      deck.hidden = true;
+      this._syncMobileDeckToggles();
+    }
+  };
+
+  OmniUI.prototype._bindMobileDeck = function () {
+    var self = this;
+    if (!this.root || typeof this.root.querySelectorAll !== 'function') return;
+    var tabs = this.root.querySelectorAll('[data-mobile-tab]');
+    for (var i = 0; i < tabs.length; i++) {
+      (function (tab) {
+        var onTabClick = function (event) {
+          if (self._destroyed) return;
+          if (event && typeof event.preventDefault === 'function') event.preventDefault();
+          self._selectMobileTab(tab.getAttribute('data-mobile-tab'));
+        };
+        tab.addEventListener('click', onTabClick);
+        self._cleanups.push(function () { tab.removeEventListener('click', onTabClick); });
+      })(tabs[i]);
+    }
+    var toggles = this.root.querySelectorAll('[data-mobile-toggle]');
+    for (var j = 0; j < toggles.length; j++) {
+      (function (btn) {
+        var onToggleClick = function (event) {
+          if (self._destroyed) return;
+          if (event && typeof event.preventDefault === 'function') event.preventDefault();
+          self._toggleMobileDeck(btn.getAttribute('data-mobile-toggle'));
+        };
+        btn.addEventListener('click', onToggleClick);
+        self._cleanups.push(function () { btn.removeEventListener('click', onToggleClick); });
+      })(toggles[j]);
+    }
+    this._selectMobileTab('live');
+  };
+
   OmniUI.prototype._setSetupMenuOpen = function (open) {
     var pop = this.refs && this.refs.setupPopover;
     var btn = this.refs && this.refs.setupToggle;
     var isOpen = !!open;
     var wasOpen = pop ? !pop.hidden : false;
-    // Capturar el foco ANTES de ocultar el popover: al pasar a hidden el navegador
-    // puede moverlo a <body> y perderíamos la referencia para restaurarlo.
     var activeBefore = typeof document !== 'undefined' ? document.activeElement : null;
     var focusWasInPopover = !!(pop && activeBefore &&
       (activeBefore === pop || (typeof pop.contains === 'function' && pop.contains(activeBefore))));
@@ -1710,7 +1884,7 @@
       if (focusTarget && typeof focusTarget.focus === 'function') {
         try {
           if (focusTarget === pop && typeof pop.setAttribute === 'function' &&
-              (typeof pop.hasAttribute !== 'function' || !pop.hasAttribute('tabindex'))) {
+            (typeof pop.hasAttribute !== 'function' || !pop.hasAttribute('tabindex'))) {
             pop.setAttribute('tabindex', '-1');
           }
           focusTarget.focus({ preventScroll: true });
@@ -1780,7 +1954,7 @@
     } else if (id === 'melodicMatrixRole') {
       this._refreshMatrix();
     } else if (id === 'showQwerty' || id === 'soloLayout' || id === 'soloScale' ||
-               id === 'soloRoot' || id === 'octaveShift') {
+      id === 'soloRoot' || id === 'octaveShift') {
       this._refreshMatrix();
       if (id === 'showQwerty') this._refreshStrumplateHints();
     } else if (id === 'tempo') {
@@ -1790,6 +1964,12 @@
     } else if (id === 'rhythmPlaying') {
       this._rhythmStartTime = nowMs();
       this._rhythmPulseUntil = 0;
+    } else if (id === 'rhythmBank' || id === 'rhythmStyle') {
+      this._syncRhythmBank();
+    }
+
+    if (KNOB_FILL_PARAMS[id]) {
+      this._updateKnobFill(id, value);
     }
 
     this._syncControlsFor(id);
@@ -1812,6 +1992,11 @@
       }
       if (tag === 'input' && el.type === 'checkbox') {
         el.checked = !!value;
+        continue;
+      }
+      if (tag === 'input' && el.type === 'range') {
+        el.value = String(value);
+        this._syncRangeFill(el);
         continue;
       }
 
@@ -1876,7 +2061,7 @@
     var targets = [];
     if (this.root && typeof this.root.setAttribute === 'function') targets.push(this.root);
     if (typeof document !== 'undefined' && document.body && document.body !== this.root &&
-        typeof document.body.setAttribute === 'function') {
+      typeof document.body.setAttribute === 'function') {
       targets.push(document.body);
     }
     return targets;
@@ -1931,16 +2116,18 @@
     var label = Math.round(bpm) + ' BPM';
     if (this.refs.bpmDisplay) this.refs.bpmDisplay.textContent = label;
     if (this.refs.hudBpm) this.refs.hudBpm.textContent = label;
+    if (this.refs.realHudBpm) this.refs.realHudBpm.textContent = label;
+    if (this.root && typeof this.root.querySelectorAll === 'function') {
+      var readouts = this.root.querySelectorAll('[data-bpm-readout]');
+      for (var i = 0; i < readouts.length; i++) readouts[i].textContent = label;
+    }
   };
 
   OmniUI.prototype._handlePowerChange = function (power) {
     if (this.refs.chassis) this.refs.chassis.classList.toggle('is-powered', power);
     this.root.classList.toggle('is-powered', power);
-    if (power) {
-      this._startLoop();
-    } else {
-      this._stopLoop(true);
-    }
+    if (power) this._startLoop();
+    else this._stopLoop(true);
   };
 
   OmniUI.prototype._detectFileProtocol = function () {
@@ -1959,6 +2146,8 @@
     this._applyContextVisibility();
     this._refreshMatrix();
     this._syncAllControls();
+    this._syncRhythmBank();
+    this._updateAllKnobFills();
     this._updateBpmDisplay();
     this._updatePrimaryDisplay();
     this._detectFileProtocol();
@@ -2003,11 +2192,13 @@
     if (!snapshot) return;
     var state = snapshot.state || 'idle';
     var statusText = snapshot.statusText || 'IDLE [00]';
-    if (this.refs.chordMemoryDisplay) {
-      this.refs.chordMemoryDisplay.textContent = statusText;
-    }
-    if (this.refs.hudMemory) {
-      this.refs.hudMemory.textContent = statusText;
+    if (this.refs.chordMemoryDisplay) this.refs.chordMemoryDisplay.textContent = statusText;
+    if (this.refs.hudMemory) this.refs.hudMemory.textContent = statusText;
+    if (this.refs.realHudMemory) this.refs.realHudMemory.textContent = statusText;
+
+    var mobileMemoryDisplays = this.root.querySelectorAll('[data-memory-display]');
+    for (var m = 0; m < mobileMemoryDisplays.length; m++) {
+      mobileMemoryDisplays[m].textContent = statusText;
     }
     var recBtns = this.root.querySelectorAll('[data-action="chord-memory-rec"]');
     for (var i = 0; i < recBtns.length; i++) {
@@ -2047,15 +2238,13 @@
     return result;
   };
 
-  // === Grabación WAV (estado visual; el audio vive en app.js) ================
+  // === Grabación WAV ==========================================================
 
   OmniUI.prototype._handleRecToggle = function () {
     if (this._destroyed) return;
     var hasCallback = typeof this.callbacks.onRecToggle === 'function';
     this._invoke('onRecToggle');
-    if (!hasCallback) {
-      this.setRecording(!this._recording);
-    }
+    if (!hasCallback) this.setRecording(!this._recording);
   };
 
   OmniUI.prototype._updateRecTimerDisplay = function () {
@@ -2085,11 +2274,6 @@
     }
   };
 
-  /**
-   * Actualiza el estado visual de REC WAV.
-   * @param {boolean} active
-   * @param {number} [elapsedSec]
-   */
   OmniUI.prototype.setRecording = function (active, elapsedSec) {
     if (this._destroyed) return;
     var isActive = !!active;
@@ -2128,7 +2312,7 @@
     return this._recording;
   };
 
-  // === Etapa neuronal, MIDI y estado externo ==================================
+  // === Etapa neuronal, MIDI y destrucción =====================================
 
   OmniUI.prototype.setNeuralMode = function (mode) {
     var normalized = typeof mode === 'string' ? mode.toLowerCase() : '';
@@ -2162,8 +2346,6 @@
     el.appendChild(document.createTextNode('MIDI: ' + text));
     el.classList.toggle('is-connected', isConnected);
   };
-
-  // === Destrucción ============================================================
 
   OmniUI.prototype.destroy = function () {
     this._destroyed = true;
@@ -2207,17 +2389,15 @@
       if (typeof this._cleanups[c] === 'function') this._cleanups[c]();
     }
     this._cleanups = [];
+    this._matrixMidiHoldCount = Object.create(null);
     if (typeof window !== 'undefined' && window.__omniUI === this) {
       window.__omniUI = null;
     }
   };
 
-  // === Auto-inicialización (navegador) ========================================
-
   OmniUI._autoInit = function () {
     if (typeof window === 'undefined' || typeof document === 'undefined') return null;
     if (window.__omniUI) return window.__omniUI;
-    // T17.11: si OmniApp va a arrancar (o ya arrancó), él construye la UI una sola vez.
     if (window.__omniApp) return window.__omniApp.ui || null;
     if (typeof window.OmniApp === 'function') return null;
     if (!document.getElementById('chord-matrix')) return null;
@@ -2240,7 +2420,6 @@
     }
   }
 
-  // Constantes, alias y helpers estáticos.
   OmniUI.ROWS = ROWS;
   OmniUI.QWERTY_HINTS = QWERTY_HINTS;
   OmniUI.QUALITY_ROWS = QUALITY_ROWS;

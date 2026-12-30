@@ -108,6 +108,11 @@
 
         <!-- Zona Derecha: Acciones directas + Popover SETUP -->
         <div class="studio-zone studio-right">
+          <div class="mobile-deck-toggles" role="group" aria-label="Panel móvil CTRL y FX">
+            <button type="button" class="mobile-deck-toggle is-active" data-mobile-toggle="ctrl" aria-controls="mobile-deck" aria-expanded="true" aria-label="Mostrar u ocultar controles móviles">CTRL</button>
+            <button type="button" class="mobile-deck-toggle" data-mobile-toggle="fx" aria-controls="mobile-deck" aria-expanded="false" aria-label="Mostrar u ocultar FX móviles">FX</button>
+          </div>
+
           <button type="button" id="fx-rack-toggle" class="util-btn is-active" data-param="fxRackOpen" aria-pressed="true" aria-label="Mostrar u ocultar Rack FX">FX RACK</button>
 
           <button type="button" id="rec-wav-btn" class="rec-wav-btn" data-action="rec-toggle" aria-pressed="false" aria-label="Iniciar o detener grabación WAV">
@@ -118,7 +123,15 @@
 
           <div class="studio-setup-anchor">
             <button type="button" id="studio-setup-toggle" class="util-btn setup-btn" data-action="toggle-setup-menu" aria-expanded="false" aria-controls="studio-setup-popover" aria-label="Abrir configuración de estudio">
-              <span aria-hidden="true">⚙</span> SETUP
+              <svg class="setup-icon" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="6" x2="20" y2="6"></line>
+                <circle cx="9" cy="6" r="2.2"></circle>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+                <circle cx="15" cy="12" r="2.2"></circle>
+                <line x1="4" y1="18" x2="20" y2="18"></line>
+                <circle cx="7.5" cy="18" r="2.2"></circle>
+              </svg>
+              <span>SETUP</span>
             </button>
 
             <div id="studio-setup-popover" class="studio-setup-popover" role="dialog" aria-label="Configuración de estudio OM-84" hidden>
@@ -205,6 +218,15 @@
       </button>
     </header>
 
+    <!-- Visor OLED flotante discreto (solo visible en vista 3D cuando la barra Studio está plegada) -->
+    <div id="real-collapsed-hud" class="real-collapsed-hud" role="status" aria-live="polite" aria-label="Estado compacto OM-84">
+      <span class="hud-chip hud-chord" id="real-hud-chord">CHORDS</span>
+      <span class="hud-sep" aria-hidden="true">·</span>
+      <span class="hud-chip hud-bpm" id="real-hud-bpm">112 BPM</span>
+      <span class="hud-sep" aria-hidden="true">·</span>
+      <span class="hud-chip hud-memory" id="real-hud-memory">IDLE [00]</span>
+    </div>
+
     <!-- Banner discreto fuera del popover SETUP (visible solo en file:// y cerrable) -->
     <div id="file-protocol-notice" class="protocol-notice" role="status" hidden>
       <span class="protocol-notice-text">Abierto mediante <code>file://</code>: AudioWorklet y Web MIDI pueden estar limitados. Ejecuta
@@ -216,11 +238,6 @@
          CHASIS PRINCIPAL OM-84 (System Two)
          ================================================================ -->
     <main id="om84-chassis" class="om84-chassis" aria-label="Chasis OM-84 System Two">
-      <div class="chassis-screw screw-tl" aria-hidden="true"></div>
-      <div class="chassis-screw screw-tr" aria-hidden="true"></div>
-      <div class="chassis-screw screw-bl" aria-hidden="true"></div>
-      <div class="chassis-screw screw-br" aria-hidden="true"></div>
-
       <!-- Escenario 3D fotorrealista Blender 5.3.1 (vista OM-84 REAL) -->
       <section id="om84-stage-3d" class="om84-stage-3d" aria-label="Suzuki OM-84 System Two 3D">
         <div id="om84-hw-viewport" class="om84-hw-viewport">
@@ -230,16 +247,138 @@
         </div>
       </section>
 
+      <!-- Barra rápida móvil (visible <= 760px) -->
+      <div id="mobile-quick-bar" class="mobile-quick-bar" role="group" aria-label="Acciones rápidas móviles">
+        <button type="button" class="mobile-quick-btn quick-power" data-param="power" aria-pressed="false" aria-label="POWER: encender o apagar el OM-84">
+          <span class="status-led green" aria-hidden="true"></span><span>PWR</span>
+        </button>
+        <button type="button" class="mobile-quick-btn quick-memory" data-param="memory" aria-pressed="false" aria-label="MEMORY: mantener acorde">
+          <span class="status-led amber" aria-hidden="true"></span><span>MEM</span>
+        </button>
+        <button type="button" class="mobile-quick-btn quick-autobass" data-param="autoBass" aria-pressed="true" aria-label="A-BASS o MANUAL: bajo automático">
+          <span class="status-led red" aria-hidden="true"></span><span>A-BASS</span>
+        </button>
+        <button type="button" class="mobile-quick-btn quick-rhythm" data-param="rhythmPlaying" aria-pressed="false" aria-label="RHYTHM START o STOP">
+          <span class="status-led green" aria-hidden="true"></span><span>RHY</span>
+        </button>
+      </div>
+
       <div class="chassis-grid">
 
         <!-- ================= PANEL IZQUIERDO ================= -->
         <section class="chassis-left" aria-label="Paneles de control izquierdos">
 
-          <!-- Panel superior: MEMORY, AUTO-BASS, CHORD MEMORY, perillas -->
+          <!-- 1) SYSTEM & MASTER -->
+          <div class="chassis-panel system-panel">
+            <div class="panel-header">
+              <span class="panel-title">SYSTEM &amp; MASTER</span>
+            </div>
+
+            <div class="system-master-row">
+              <div class="system-status-col">
+                <button type="button" id="power-btn" class="power-btn" data-param="power" aria-pressed="false" aria-label="POWER: encender o apagar el OM-84">
+                  <span class="status-led green power-led" id="led-power" aria-hidden="true"></span>
+                  <span class="power-label">POWER</span>
+                </button>
+                <div class="bpm-chip">
+                  <span class="status-led rhythm-pulse-led" id="led-rhythm" aria-hidden="true"></span>
+                  <span class="led-display bpm-display" id="bpm-display" role="status" aria-live="polite">112 BPM</span>
+                </div>
+              </div>
+
+              <div class="knob-slot knob-slot-large master-knob-slot">
+                <div class="omni-knob omni-knob-large" id="knob-master-volume" data-param="masterVolume" data-format="percent" role="slider" aria-label="MASTER VOL" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.8" tabindex="0"></div>
+                <span class="knob-name">MASTER VOL</span>
+                <div class="knob-bar" aria-hidden="true">
+                  <div class="knob-fill" data-knob-fill="masterVolume" style="width: 80%"></div>
+                </div>
+                <span class="knob-readout" data-knob-readout="masterVolume">80%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2) MIXER -->
+          <div class="chassis-panel mixer-panel">
+            <div class="panel-header">
+              <span class="panel-title">MIXER</span>
+            </div>
+
+            <div class="knob-row mixer-knobs">
+              <div class="knob-slot">
+                <div class="omni-knob" id="knob-chord-volume" data-param="chordVolume" data-format="percent" role="slider" aria-label="CHD VOL" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.65" tabindex="0"></div>
+                <span class="knob-name">CHD VOL</span>
+                <div class="knob-bar" aria-hidden="true">
+                  <div class="knob-fill" data-knob-fill="chordVolume" style="width: 65%"></div>
+                </div>
+                <span class="knob-readout" data-knob-readout="chordVolume">65%</span>
+              </div>
+              <div class="knob-slot">
+                <div class="omni-knob" id="knob-solo-volume" data-param="soloVolume" data-format="percent" role="slider" aria-label="KEYB VOL" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.78" tabindex="0"></div>
+                <span class="knob-name">KEYB VOL</span>
+                <div class="knob-bar" aria-hidden="true">
+                  <div class="knob-fill" data-knob-fill="soloVolume" style="width: 78%"></div>
+                </div>
+                <span class="knob-readout" data-knob-readout="soloVolume">78%</span>
+              </div>
+              <div class="knob-slot">
+                <div class="omni-knob" id="knob-harp-volume" data-param="harpVolume" data-format="percent" role="slider" aria-label="HARP VOL" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.78" tabindex="0"></div>
+                <span class="knob-name">HARP VOL</span>
+                <div class="knob-bar" aria-hidden="true">
+                  <div class="knob-fill" data-knob-fill="harpVolume" style="width: 78%"></div>
+                </div>
+                <span class="knob-readout" data-knob-readout="harpVolume">78%</span>
+              </div>
+              <div class="knob-slot">
+                <div class="omni-knob" id="knob-rhythm-volume" data-param="rhythmVolume" data-format="percent" role="slider" aria-label="RHY VOL" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.65" tabindex="0"></div>
+                <span class="knob-name">RHY VOL</span>
+                <div class="knob-bar" aria-hidden="true">
+                  <div class="knob-fill" data-knob-fill="rhythmVolume" style="width: 65%"></div>
+                </div>
+                <span class="knob-readout" data-knob-readout="rhythmVolume">65%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3) TONE & TIMING -->
+          <div class="chassis-panel tone-panel">
+            <div class="panel-header">
+              <span class="panel-title">TONE &amp; TIMING</span>
+            </div>
+
+            <div class="knob-row tone-knobs">
+              <div class="knob-slot">
+                <div class="omni-knob" id="knob-tempo" data-param="tempo" data-format="bpm" role="slider" aria-label="TEMPO" aria-valuemin="48" aria-valuemax="200" aria-valuenow="112" tabindex="0"></div>
+                <span class="knob-name">TEMPO</span>
+                <span class="knob-readout" data-knob-readout="tempo">112 BPM</span>
+              </div>
+              <div class="knob-slot">
+                <div class="omni-knob" id="knob-harp-sustain" data-param="harpSustain" data-format="seconds" role="slider" aria-label="SUSTAIN" aria-valuemin="0.2" aria-valuemax="4.5" aria-valuenow="1.8" tabindex="0"></div>
+                <span class="knob-name">SUSTAIN</span>
+                <span class="knob-readout" data-knob-readout="harpSustain">1.8 s</span>
+              </div>
+              <div class="knob-slot">
+                <div class="omni-knob" id="knob-voice-blend" data-param="voiceBlend" data-format="voice" role="slider" aria-label="VOICE 1/2" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" tabindex="0"></div>
+                <span class="knob-name">VOICE 1/2</span>
+                <div class="knob-bar" aria-hidden="true">
+                  <div class="knob-fill" data-knob-fill="voiceBlend" style="width: 0%"></div>
+                </div>
+                <span class="knob-readout" data-knob-readout="voiceBlend">V1 100%</span>
+              </div>
+
+              <div class="chord-memory-block chord-memory-mini" aria-label="Visor de Chord Memory">
+                <span class="panel-subtitle">CHORD MEMORY</span>
+                <div class="chord-memory-display-row">
+                  <span class="status-led burgundy" id="led-chord-memory" aria-hidden="true"></span>
+                  <div class="led-display mini-display" id="chord-memory-display" role="status" aria-live="polite">IDLE [00]</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4) CONTROL & MEMORY -->
           <div class="chassis-panel control-panel">
             <div class="panel-header">
-              <span class="panel-title">OM-84 CONTROL</span>
-              <span class="panel-rule" aria-hidden="true"></span>
+              <span class="panel-title">CONTROL &amp; MEMORY</span>
             </div>
 
             <div class="control-toggles">
@@ -247,10 +386,9 @@
                 <span class="status-led amber" id="led-memory" aria-hidden="true"></span>
                 <span>MEMORY</span>
               </button>
-              <button type="button" id="autobass-btn" class="om84-btn toggle-btn autobass-btn red" data-param="autoBass" aria-pressed="true" aria-label="AUTO-BASS o MANUAL">
+              <button type="button" id="autobass-btn" class="om84-btn toggle-btn autobass-btn red" data-param="autoBass" aria-pressed="true" aria-label="A-BASS o MANUAL: bajo automático">
                 <span class="status-led red" id="led-autobass" aria-hidden="true"></span>
-                <span class="toggle-main">AUTO-BASS</span>
-                <span class="toggle-sub">/ MANUAL</span>
+                <span class="toggle-main">A-BASS</span>
               </button>
             </div>
 
@@ -262,95 +400,32 @@
                 <button type="button" class="om84-btn small-btn cm-btn" data-action="chord-memory-step" aria-label="Avanzar un paso de Chord Memory">STEP</button>
                 <button type="button" class="om84-btn small-btn cm-btn" data-action="chord-memory-clear" aria-label="Borrar Chord Memory">CLEAR</button>
               </div>
-              <div class="chord-memory-display-row">
-                <span class="status-led burgundy" id="led-chord-memory" aria-hidden="true"></span>
-                <div class="led-display mini-display" id="chord-memory-display" role="status" aria-live="polite">IDLE [00]</div>
-              </div>
-            </div>
-
-            <div class="knob-row control-knobs">
-              <div class="knob-slot">
-                <div class="omni-knob" id="knob-voice-blend" data-param="voiceBlend" data-format="voice" role="slider" aria-label="VOICE 1/2" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" tabindex="0"></div>
-                <span class="knob-name">VOICE 1/2</span>
-                <span class="knob-readout" data-knob-readout="voiceBlend">V1 100%</span>
-              </div>
-              <div class="knob-slot">
-                <div class="omni-knob" id="knob-harp-sustain" data-param="harpSustain" data-format="seconds" role="slider" aria-label="HARP SUSTAIN" aria-valuemin="0.2" aria-valuemax="4.5" aria-valuenow="1.8" tabindex="0"></div>
-                <span class="knob-name">HARP SUSTAIN</span>
-                <span class="knob-readout" data-knob-readout="harpSustain">1.8 s</span>
-              </div>
-              <div class="knob-slot">
-                <div class="omni-knob" id="knob-harp-volume" data-param="harpVolume" data-format="percent" role="slider" aria-label="HARP VOL" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.78" tabindex="0"></div>
-                <span class="knob-name">HARP VOL</span>
-                <span class="knob-readout" data-knob-readout="harpVolume">78%</span>
-              </div>
-              <div class="knob-slot">
-                <div class="omni-knob" id="knob-chord-volume" data-param="chordVolume" data-format="percent" role="slider" aria-label="CHORD VOL" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.65" tabindex="0"></div>
-                <span class="knob-name">CHORD VOL</span>
-                <span class="knob-readout" data-knob-readout="chordVolume">65%</span>
-              </div>
             </div>
           </div>
 
-          <!-- Panel medio: RHYTHM -->
+          <!-- 5) RHYTHM -->
           <div class="chassis-panel rhythm-panel">
             <div class="panel-header">
-              <span class="panel-title">RHYTHM</span>
-              <span class="panel-rule" aria-hidden="true"></span>
-              <span class="status-led amber rhythm-pulse-led" id="led-rhythm" aria-hidden="true"></span>
-              <span class="led-display bpm-display" id="bpm-display" role="status" aria-live="polite">112 BPM</span>
-            </div>
-
-            <div class="rhythm-grid" role="group" aria-label="Los 10 ritmos oficiales del OM-84">
-              <button type="button" class="rhythm-btn is-active" data-param="rhythmStyle" data-value="rock1" aria-pressed="true" aria-label="Ritmo Rock 1">ROCK 1</button>
-              <button type="button" class="rhythm-btn" data-param="rhythmStyle" data-value="rock2" aria-pressed="false" aria-label="Ritmo Rock 2">ROCK 2</button>
-              <button type="button" class="rhythm-btn" data-param="rhythmStyle" data-value="disco" aria-pressed="false" aria-label="Ritmo Disco">DISCO</button>
-              <button type="button" class="rhythm-btn" data-param="rhythmStyle" data-value="latin" aria-pressed="false" aria-label="Ritmo Latin">LATIN</button>
-              <button type="button" class="rhythm-btn" data-param="rhythmStyle" data-value="country" aria-pressed="false" aria-label="Ritmo Country">COUNTRY</button>
-              <button type="button" class="rhythm-btn" data-param="rhythmStyle" data-value="march" aria-pressed="false" aria-label="Ritmo March">MARCH</button>
-              <button type="button" class="rhythm-btn" data-param="rhythmStyle" data-value="tango" aria-pressed="false" aria-label="Ritmo Tango">TANGO</button>
-              <button type="button" class="rhythm-btn" data-param="rhythmStyle" data-value="blues" aria-pressed="false" aria-label="Ritmo Blues">BLUES</button>
-              <button type="button" class="rhythm-btn" data-param="rhythmStyle" data-value="swing" aria-pressed="false" aria-label="Ritmo Swing">SWING</button>
-              <button type="button" class="rhythm-btn" data-param="rhythmStyle" data-value="waltz" aria-pressed="false" aria-label="Ritmo Waltz 3/4">WALTZ</button>
-            </div>
-
-            <div class="rhythm-transport">
-              <button type="button" class="om84-btn toggle-btn synchro-btn" data-param="synchroStart" aria-pressed="false" aria-label="SYNCHRO START">
-                <span class="status-led amber" id="led-synchro" aria-hidden="true"></span>
-                <span>SYNCHRO START</span>
-              </button>
-              <button type="button" id="rhythm-start-btn" class="om84-btn toggle-btn start-btn yellow" data-param="rhythmPlaying" aria-pressed="false" aria-label="RHYTHM START o STOP">
-                <span class="status-led red" id="led-rhythm-start" aria-hidden="true"></span>
-                <span>RHYTHM START</span>
-              </button>
-            </div>
-
-            <div class="knob-row rhythm-knobs">
-              <div class="knob-slot">
-                <div class="omni-knob" id="knob-tempo" data-param="tempo" data-format="bpm" role="slider" aria-label="TEMPO" aria-valuemin="48" aria-valuemax="200" aria-valuenow="112" tabindex="0"></div>
-                <span class="knob-name">TEMPO</span>
-                <span class="knob-readout" data-knob-readout="tempo">112 BPM</span>
-              </div>
-              <div class="knob-slot">
-                <div class="omni-knob" id="knob-rhythm-volume" data-param="rhythmVolume" data-format="percent" role="slider" aria-label="RHYTHM VOL" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.65" tabindex="0"></div>
-                <span class="knob-name">RHYTHM VOL</span>
-                <span class="knob-readout" data-knob-readout="rhythmVolume">65%</span>
+              <span class="panel-title" id="rhythm-bank-label" data-rhythm-bank-label>RHYTHM · BANK A</span>
+              <div class="rhythm-transport">
+                <button type="button" class="om84-btn toggle-btn synchro-btn" data-param="synchroStart" aria-pressed="false" aria-label="SYNCHRO START">
+                  <span class="status-led amber" id="led-synchro" aria-hidden="true"></span>
+                  <span>SYNCHRO</span>
+                </button>
+                <button type="button" id="rhythm-start-btn" class="om84-btn toggle-btn start-btn yellow" data-param="rhythmPlaying" aria-pressed="false" aria-label="RHYTHM START o STOP">
+                  <span class="status-led red" id="led-rhythm-start" aria-hidden="true"></span>
+                  <span>START</span>
+                </button>
               </div>
             </div>
-          </div>
 
-          <!-- Panel inferior: POWER y MASTER VOL -->
-          <div class="chassis-panel power-panel">
-            <button type="button" id="power-btn" class="power-btn" data-param="power" aria-pressed="false" aria-label="POWER: encender o apagar el OM-84">
-              <span class="status-led green power-led" id="led-power" aria-hidden="true"></span>
-              <span class="power-label">POWER</span>
-            </button>
-            <div class="knob-row master-knob-row">
-              <div class="knob-slot knob-slot-large">
-                <div class="omni-knob omni-knob-large" id="knob-master-volume" data-param="masterVolume" data-format="percent" role="slider" aria-label="MASTER VOL" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.8" tabindex="0"></div>
-                <span class="knob-name">MASTER VOL</span>
-                <span class="knob-readout" data-knob-readout="masterVolume">80%</span>
-              </div>
+            <div class="rhythm-grid rhythm-grid-dual" role="group" aria-label="Los 10 ritmos oficiales del OM-84 en dos bancos">
+              <button type="button" id="rhythm-bank-btn" class="rhythm-btn bank-btn" data-param="rhythmBank" aria-pressed="false" aria-label="Banco de ritmos: BANK A o BANK B">BANK A</button>
+              <button type="button" class="rhythm-btn rhythm-dual is-active" data-param="rhythmStyle" data-value="rock1" data-bank-a="rock1" data-label-a="ROCK 1" data-bank-b="march" data-label-b="MARCH" aria-pressed="true" aria-label="Ritmo ROCK 1 o MARCH">ROCK 1</button>
+              <button type="button" class="rhythm-btn rhythm-dual" data-param="rhythmStyle" data-value="rock2" data-bank-a="rock2" data-label-a="ROCK 2" data-bank-b="tango" data-label-b="TANGO" aria-pressed="false" aria-label="Ritmo ROCK 2 o TANGO">ROCK 2</button>
+              <button type="button" class="rhythm-btn rhythm-dual" data-param="rhythmStyle" data-value="disco" data-bank-a="disco" data-label-a="DISCO" data-bank-b="blues" data-label-b="BLUES" aria-pressed="false" aria-label="Ritmo DISCO o BLUES">DISCO</button>
+              <button type="button" class="rhythm-btn rhythm-dual" data-param="rhythmStyle" data-value="latin" data-bank-a="latin" data-label-a="LATIN" data-bank-b="swing" data-label-b="SWING" aria-pressed="false" aria-label="Ritmo LATIN o SWING">LATIN</button>
+              <button type="button" class="rhythm-btn rhythm-dual" data-param="rhythmStyle" data-value="country" data-bank-a="country" data-label-a="COUNTRY" data-bank-b="waltz" data-label-b="WALTZ" aria-pressed="false" aria-label="Ritmo COUNTRY o WALTZ">COUNTRY</button>
             </div>
           </div>
         </section>
@@ -358,75 +433,43 @@
         <!-- ================= CENTRO: MATRIZ 36 BOTONES ================= -->
         <section class="chassis-center" aria-label="Matriz de 36 botones y visor de acorde o nota">
           <header class="chassis-brand-block">
+            <div class="chassis-logo-sub">SUZUKI · SYSTEM TWO</div>
             <div class="chassis-logo" aria-label="OM-84">OM-84</div>
-            <div class="chassis-logo-sub">SYSTEM TWO</div>
           </header>
 
+          <div class="matrix-frame">
+            <div class="matrix-corner" aria-hidden="true"></div>
+            <div class="matrix-col-labels" aria-hidden="true">
+              <span>Db</span><span>Ab</span><span>Eb</span><span>Bb</span><span>F</span><span>C</span><span>G</span><span>D</span><span>A</span><span>E</span><span>B</span><span>Gb</span>
+            </div>
+            <div class="matrix-row-labels" aria-hidden="true">
+              <span>MAJ</span>
+              <span>MIN</span>
+              <span>7TH</span>
+              <span class="mobile-row-sep"></span>
+              <span class="mobile-row-label">MAJ</span>
+              <span class="mobile-row-label">MIN</span>
+              <span class="mobile-row-label">7TH</span>
+            </div>
+            <div id="chord-matrix" class="chord-matrix no-scrollbar" role="group" aria-label="Matriz de 36 botones bicolores OM-84"></div>
+          </div>
+        </section>
+
+        <!-- ================= DERECHA: VISOR + MUTE ARRIBA + STRUMPLATE ================= -->
+        <section class="chassis-right" aria-label="Strumplate de 12 bandas y MUTE">
           <div class="active-display-wrap">
             <span class="display-label">CHORD / NOTE</span>
             <div class="led-display main-display" id="primary-display" role="status" aria-live="polite">CHORDS</div>
           </div>
 
-          <div class="matrix-frame">
-            <div class="matrix-row-labels" aria-hidden="true">
-              <span>MAJOR</span>
-              <span>MINOR</span>
-              <span>7TH</span>
-            </div>
-            <div id="chord-matrix" class="chord-matrix" role="group" aria-label="Matriz de 36 botones bicolores OM-84"></div>
-          </div>
-
-          <div class="matrix-legend" aria-hidden="true">
-            <span class="legend-item"><span class="legend-swatch natural"></span>NATURAL</span>
-            <span class="legend-item"><span class="legend-swatch altered"></span>ALTERADA</span>
-            <span class="legend-hint">3 filas × 12 raíces · 84 acordes</span>
-          </div>
-        </section>
-
-        <!-- ================= DERECHA: STRUMPLATE + PARLANTE ================= -->
-        <section class="chassis-right" aria-label="Strumplate de 12 bandas y parlante">
           <div class="strum-header">
             <span class="panel-title">STRUMPLATE</span>
-            <button type="button" id="mute-pad" class="mute-pad" data-action="mute-harp" aria-label="MUTE: silenciar arpa">MUTE</button>
           </div>
 
-          <div id="strumplate" class="strumplate" role="group" aria-label="Strumplate metálico de 12 bandas">
+          <button type="button" id="mute-pad" class="mute-pad" data-action="mute-harp" aria-label="MUTE: silenciar arpa">MUTE</button>
+
+          <div id="strumplate" class="strumplate" role="group" aria-label="Strumplate de 12 bandas">
             <div id="strumplate-bands" class="strumplate-bands"></div>
-          </div>
-
-          <div class="speaker-section">
-            <span class="panel-title">SPEAKER</span>
-            <div id="speaker" class="speaker" role="img" aria-label="Rejilla circular perforada del parlante OM-84">
-              <svg class="speaker-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                <defs>
-                  <radialGradient id="speaker-metal" cx="35%" cy="30%" r="75%">
-                    <stop offset="0%" class="speaker-metal-hi"></stop>
-                    <stop offset="55%" class="speaker-metal-mid"></stop>
-                    <stop offset="100%" class="speaker-metal-lo"></stop>
-                  </radialGradient>
-                  <radialGradient id="speaker-cone" cx="50%" cy="50%" r="55%">
-                    <stop offset="0%" class="speaker-cone-center"></stop>
-                    <stop offset="70%" class="speaker-cone-mid"></stop>
-                    <stop offset="100%" class="speaker-cone-edge"></stop>
-                  </radialGradient>
-                  <pattern id="speaker-holes" width="9" height="9" patternUnits="userSpaceOnUse">
-                    <circle class="speaker-hole" cx="4.5" cy="4.5" r="2.15"></circle>
-                  </pattern>
-                  <clipPath id="speaker-mesh-clip">
-                    <circle cx="100" cy="100" r="76"></circle>
-                  </clipPath>
-                </defs>
-                <circle class="speaker-rim-outer" cx="100" cy="100" r="94" fill="url(#speaker-metal)"></circle>
-                <circle class="speaker-rim-inner" cx="100" cy="100" r="84"></circle>
-                <circle class="speaker-cone" cx="100" cy="100" r="76" fill="url(#speaker-cone)"></circle>
-                <g clip-path="url(#speaker-mesh-clip)">
-                  <rect class="speaker-mesh" x="24" y="24" width="152" height="152" fill="url(#speaker-holes)"></rect>
-                </g>
-                <circle class="speaker-cap" cx="100" cy="100" r="20"></circle>
-                <circle class="speaker-cap-ring" cx="100" cy="100" r="12"></circle>
-                <circle class="speaker-rim-highlight" cx="100" cy="100" r="84"></circle>
-              </svg>
-            </div>
           </div>
         </section>
       </div>
@@ -457,11 +500,142 @@
         </div>
       </header>
 
-      <div id="melodic-piano-keys" class="melodic-piano-keys" role="group" aria-label="Piano melódico de 29 teclas (C3 a E5)"></div>
+      <!-- Barra para mover octava visual del piano en móvil sin perder multitouch en las teclas -->
+      <div class="mk-mobile-rail" role="group" aria-label="Desplazar rango del teclado">
+        <button type="button" class="mobile-rail-btn" data-mk-jump="low" aria-label="Ir a octava grave">◀ C3–C4</button>
+        <input type="range" class="mk-scroll-slider" data-mk-scroll min="0" max="100" step="1" value="0" aria-label="Desplazar teclado melódico">
+        <button type="button" class="mobile-rail-btn" data-mk-jump="high" aria-label="Ir a octava aguda">C4–E5 ▶</button>
+      </div>
+
+      <div id="melodic-piano-keys" class="melodic-piano-keys no-scrollbar" role="group" aria-label="Piano melódico de 29 teclas (C3 a E5)"></div>
     </section>
 
     <!-- ================================================================
-         RACK FX BOUTIQUE INFERIOR
+         DECK MÓVIL (LIVE / MIXER / MEMORY / FX) — visible <= 760px
+         ================================================================ -->
+    <section id="mobile-deck" class="mobile-deck" aria-label="Deck de control móvil">
+      <div class="mobile-deck-tabs" role="tablist" aria-label="Secciones del deck móvil">
+        <button type="button" role="tab" class="mobile-deck-tab is-active" id="mobile-tab-live" data-mobile-tab="live" aria-selected="true" aria-controls="mobile-pane-live">LIVE</button>
+        <button type="button" role="tab" class="mobile-deck-tab" id="mobile-tab-mixer" data-mobile-tab="mixer" aria-selected="false" aria-controls="mobile-pane-mixer">MIXER</button>
+        <button type="button" role="tab" class="mobile-deck-tab" id="mobile-tab-memory" data-mobile-tab="memory" aria-selected="false" aria-controls="mobile-pane-memory">MEMORY</button>
+        <button type="button" role="tab" class="mobile-deck-tab" id="mobile-tab-fx" data-mobile-tab="fx" aria-selected="false" aria-controls="mobile-pane-fx">FX</button>
+      </div>
+
+      <div class="mobile-live-sliders">
+        <label class="mobile-slider">
+          <span class="mobile-slider-head">
+            <span class="mobile-slider-label">MASTER</span>
+          </span>
+          <input type="range" min="0" max="1" step="0.01" value="0.8" data-param="masterVolume" aria-label="MASTER VOL">
+        </label>
+        <label class="mobile-slider">
+          <span class="mobile-slider-head">
+            <span class="mobile-slider-label">TEMPO</span>
+            <span class="mobile-slider-val" data-bpm-readout>112 BPM</span>
+          </span>
+          <input type="range" min="48" max="200" step="1" value="112" data-param="tempo" aria-label="TEMPO">
+        </label>
+      </div>
+
+      <!-- Pestaña LIVE -->
+      <div class="mobile-deck-pane" id="mobile-pane-live" data-mobile-pane="live" role="tabpanel" aria-labelledby="mobile-tab-live">
+        <div class="mobile-deck-head">
+          <span class="mobile-deck-label" data-rhythm-bank-label>RHYTHM · BANK A</span>
+          <div class="mobile-deck-transport">
+            <button type="button" class="mobile-btn" data-param="synchroStart" aria-pressed="false" aria-label="SYNCHRO START">SYNCHRO</button>
+            <button type="button" class="mobile-btn mobile-btn-accent" data-param="rhythmPlaying" aria-pressed="false" aria-label="RHYTHM START o STOP">START</button>
+          </div>
+        </div>
+        <div class="mobile-rhythm-grid" role="group" aria-label="Ritmos duales Bank A y Bank B">
+          <button type="button" class="mobile-btn mobile-bank-btn" data-param="rhythmBank" aria-pressed="false" aria-label="Banco de ritmos: BANK A o BANK B">BANK A</button>
+          <button type="button" class="mobile-btn rhythm-dual" data-param="rhythmStyle" data-bank-a="rock1" data-label-a="ROCK 1" data-bank-b="march" data-label-b="MARCH" aria-pressed="true" aria-label="Ritmo ROCK 1 o MARCH">ROCK 1</button>
+          <button type="button" class="mobile-btn rhythm-dual" data-param="rhythmStyle" data-bank-a="rock2" data-label-a="ROCK 2" data-bank-b="tango" data-label-b="TANGO" aria-pressed="false" aria-label="Ritmo ROCK 2 o TANGO">ROCK 2</button>
+          <button type="button" class="mobile-btn rhythm-dual" data-param="rhythmStyle" data-bank-a="disco" data-label-a="DISCO" data-bank-b="blues" data-label-b="BLUES" aria-pressed="false" aria-label="Ritmo DISCO o BLUES">DISCO</button>
+          <button type="button" class="mobile-btn rhythm-dual" data-param="rhythmStyle" data-bank-a="latin" data-label-a="LATIN" data-bank-b="swing" data-label-b="SWING" aria-pressed="false" aria-label="Ritmo LATIN o SWING">LATIN</button>
+          <button type="button" class="mobile-btn rhythm-dual" data-param="rhythmStyle" data-bank-a="country" data-label-a="COUNTRY" data-bank-b="waltz" data-label-b="WALTZ" aria-pressed="false" aria-label="Ritmo COUNTRY o WALTZ">COUNTRY</button>
+        </div>
+      </div>
+
+      <!-- Pestaña MIXER -->
+      <div class="mobile-deck-pane" id="mobile-pane-mixer" data-mobile-pane="mixer" role="tabpanel" aria-labelledby="mobile-tab-mixer" hidden>
+        <div class="mobile-mixer-grid">
+          <label class="mobile-slider">
+            <span class="mobile-slider-label">CHD VOL</span>
+            <input type="range" min="0" max="1" step="0.01" value="0.65" data-param="chordVolume" aria-label="CHD VOL">
+          </label>
+          <label class="mobile-slider">
+            <span class="mobile-slider-label">KEYB VOL</span>
+            <input type="range" min="0" max="1" step="0.01" value="0.78" data-param="soloVolume" aria-label="KEYB VOL">
+          </label>
+          <label class="mobile-slider">
+            <span class="mobile-slider-label">HARP VOL</span>
+            <input type="range" min="0" max="1" step="0.01" value="0.78" data-param="harpVolume" aria-label="HARP VOL">
+          </label>
+          <label class="mobile-slider">
+            <span class="mobile-slider-label">RHY VOL</span>
+            <input type="range" min="0" max="1" step="0.01" value="0.65" data-param="rhythmVolume" aria-label="RHY VOL">
+          </label>
+          <label class="mobile-slider">
+            <span class="mobile-slider-label">SUSTAIN</span>
+            <input type="range" min="0.2" max="4.5" step="0.1" value="1.8" data-param="harpSustain" aria-label="SUSTAIN">
+          </label>
+          <label class="mobile-slider">
+            <span class="mobile-slider-label">VOICE 1/2</span>
+            <input type="range" min="0" max="1" step="0.01" value="0" data-param="voiceBlend" aria-label="VOICE 1/2">
+          </label>
+        </div>
+      </div>
+
+      <!-- Pestaña MEMORY -->
+      <div class="mobile-deck-pane" id="mobile-pane-memory" data-mobile-pane="memory" role="tabpanel" aria-labelledby="mobile-tab-memory" hidden>
+        <div class="mobile-deck-head">
+          <span class="mobile-deck-label">CHORD MEMORY</span>
+          <span class="mobile-memory-display" data-memory-display role="status" aria-live="polite">IDLE [00]</span>
+        </div>
+        <div class="mobile-memory-grid">
+          <button type="button" class="mobile-btn" data-action="chord-memory-rec" aria-pressed="false" aria-label="Grabar secuencia Chord Memory">REC</button>
+          <button type="button" class="mobile-btn" data-action="chord-memory-play" aria-pressed="false" aria-label="Reproducir secuencia Chord Memory">PLAY</button>
+          <button type="button" class="mobile-btn" data-action="chord-memory-step" aria-label="Avanzar un paso de Chord Memory">STEP</button>
+          <button type="button" class="mobile-btn" data-action="chord-memory-clear" aria-label="Borrar Chord Memory">CLEAR</button>
+        </div>
+      </div>
+
+      <!-- Pestaña FX: controles completos del Rack FX en móvil (sin scroll de página) -->
+      <div class="mobile-deck-pane" id="mobile-pane-fx" data-mobile-pane="fx" role="tabpanel" aria-labelledby="mobile-tab-fx" hidden>
+        <div class="mobile-fx-top">
+          <button type="button" class="mobile-btn" data-param="neuralEnabled" aria-pressed="false" aria-label="Activar o desactivar NEURAL ENGINE">NEURAL ENGINE</button>
+          <label class="mobile-slider">
+            <span class="mobile-slider-label">DRIVE</span>
+            <input type="range" min="0" max="1" step="0.01" value="0.38" data-param="neuralDrive" aria-label="NEURAL DRIVE">
+          </label>
+        </div>
+        <div class="mobile-mixer-grid">
+          <label class="mobile-slider">
+            <span class="mobile-slider-label">WARMTH</span>
+            <input type="range" min="0" max="1" step="0.01" value="0" data-param="warmth" aria-label="WARMTH">
+          </label>
+          <label class="mobile-slider">
+            <span class="mobile-slider-label">CHORUS</span>
+            <input type="range" min="0" max="1" step="0.01" value="0" data-param="chorusMix" aria-label="DIMENSION CHORUS MIX">
+          </label>
+          <label class="mobile-slider">
+            <span class="mobile-slider-label">ECHO MIX</span>
+            <input type="range" min="0" max="1" step="0.01" value="0" data-param="delayMix" aria-label="TAPE ECHO MIX">
+          </label>
+          <label class="mobile-slider">
+            <span class="mobile-slider-label">ECHO TIME</span>
+            <input type="range" min="0.08" max="0.65" step="0.01" value="0.28" data-param="delayTime" aria-label="TAPE ECHO TIME">
+          </label>
+          <label class="mobile-slider mobile-slider-wide">
+            <span class="mobile-slider-label">SPRING REVERB</span>
+            <input type="range" min="0" max="1" step="0.01" value="0" data-param="reverbMix" aria-label="SPACE REVERB MIX">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         RACK FX BOUTIQUE INFERIOR (escritorio / tablet)
          ================================================================ -->
     <section class="fx-rack" aria-label="Rack FX Boutique OM-84">
       <header class="rack-header">
@@ -596,16 +770,13 @@
   <script defer src="js/audio/rhythmEngine.js"></script>
   <script defer src="js/audio/effectsChain.js"></script>
   <script defer src="js/audio/wavRecorder.js"></script>
-  <!-- Fase 13 (T13.2): foley mecánico real con copia base64 para file:// -->
   <script defer src="assets/sfx/foleyData.js"></script>
   <script defer src="js/audio/buttonFoley.js"></script>
   <script defer src="js/ui/knobControl.js"></script>
-  <!-- Fase 14 (T14.3): atlas 3D Blender + controlador hardware UMD -->
   <script defer src="assets/ui/om84Layout.js"></script>
   <script defer src="js/ui/blenderHardwareUI.js"></script>
   <script defer src="js/ui/melodicKeyboardUI.js"></script>
   <script defer src="js/ui/omnichordUI.js"></script>
-  <!-- Fase 6 (T6.1/T6.2): se crean js/input/inputHandlers.js y js/app.js -->
   <script defer src="js/input/inputHandlers.js"></script>
   <script defer src="js/app.js"></script>
 </body>
